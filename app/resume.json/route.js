@@ -20,7 +20,7 @@ export function GET() {
       profiles: cv.links.map(([network, url]) => ({ network, url })),
     },
     work: cv.alocacoes.map((a) => ({
-      name: `${cv.empresa.nome} (projeto em cliente: ${a.cliente})`,
+      name: a.cliente === cv.empresa.nome ? a.cliente : `${cv.empresa.nome} (projeto em cliente: ${a.cliente})`,
       position: a.papel,
       startDate: iso(a.inicio),
       endDate: iso(a.fim),

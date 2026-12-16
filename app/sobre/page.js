@@ -7,7 +7,7 @@ import { SITE_URL, jsonLd, site } from '@/lib/site'
 import './sobre.css'
 
 const title = 'Quem é Vinicius Monteiro Orlandi, desenvolvedor full stack'
-const description = `Tech Lead e desenvolvedor full stack em Mogi Guaçu/SP, com mais de 8 anos de experiência e ${totalDeProjetos} projetos no ar. Veja a lista completa, formação e contato.`
+const description = `Forward Deployed Engineer e desenvolvedor full stack em Mogi Guaçu/SP, com mais de 8 anos e ${totalDeProjetos} projetos no ar: veja a lista completa.`
 
 export const metadata = {
   title: { absolute: title },

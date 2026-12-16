@@ -14,8 +14,8 @@ import { MODOS, games } from '@/lib/games'
 import { apps } from '@/lib/apps'
 import { devTools } from '@/lib/dev/ferramentas'
 
-const title = 'Vinicius Monteiro: Desenvolvedor Full Stack e Tech Lead no Brasil'
-const description = `Desenvolvedor full stack e Tech Lead com mais de 8 anos de experiência e ${totalDeProjetos} projetos no ar: sistemas, apps, jogos e ferramentas grátis para usar agora.`
+const title = 'Vinicius Monteiro: Desenvolvedor Full Stack e FDE no Brasil'
+const description = `Desenvolvedor full stack e Forward Deployed Engineer com mais de 8 anos de experiência e ${totalDeProjetos} projetos no ar: sistemas, apps, jogos e ferramentas grátis.`
 
 export const metadata = {
   title: { absolute: title },
@@ -174,8 +174,8 @@ export default function Home() {
         <div>
           <h2>Quem faz</h2>
           <p>
-            Sou <strong>{site.name}</strong>, Tech Lead e desenvolvedor full stack, com mais de 8 anos na área. Na Compass UOL, atuo em
-            projetos de e-commerce, integrações e cloud para empresas de grande porte, liderando squads multidisciplinares.
+            Sou <strong>{site.name}</strong>, Forward Deployed Engineer (FDE) e desenvolvedor full stack, com mais de 8 anos na área. Na Compass UOL, atuei em
+            projetos de e-commerce, integrações e cloud para empresas de grande porte, também como Tech Lead de squads multidisciplinares.
           </p>
           <p>
             Criei este site para deixar de graça as ferramentas que mais facilitam o dia a dia. Elas são rápidas, simples e não guardam os seus

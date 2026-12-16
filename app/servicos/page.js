@@ -64,7 +64,7 @@ export default function ServicosPage() {
         <p className="sv-sobre">Serviços · Vinicius Monteiro</p>
         <h1>Aulas, sites, sistemas e IA para <span className="marca-texto">tirar sua ideia do papel</span>.</h1>
         <p className="sv-lead">
-          Sou Tech Lead e desenvolvedor full stack há mais de 8 anos. Ensino programação, coloco projetos no ar, construo sistemas sob medida e
+          Sou engenheiro de software e desenvolvedor full stack há mais de 8 anos. Ensino programação, coloco projetos no ar, construo sistemas sob medida e
           implanto inteligência artificial em empresas. Online para todo o Brasil, presencial em Mogi Guaçu/SP.
         </p>
         <div className="sv-cta">

@@ -27,7 +27,7 @@ const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Vinicius Monteiro: Desenvolvedor Full Stack e Tech Lead no Brasil',
+    default: 'Vinicius Monteiro: Desenvolvedor Full Stack e FDE no Brasil',
     template: `%s | ${site.shortName}`,
   },
   description: site.description,

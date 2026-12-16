@@ -28,7 +28,7 @@ async function gerarDocx() {
           ...cv.destaques.map(item),
           titulo('Experiência'),
           linha(`${cv.empresa.nome}: ${cv.empresa.cargo}`, periodo(cv.empresa)),
-          new Paragraph({ text: 'Consultoria de tecnologia (CLT). Principais projetos em clientes de grande porte (nomes omitidos por confidencialidade):' }),
+          new Paragraph({ text: 'Consultoria de tecnologia (CLT). Cargo atual e principais projetos em clientes de grande porte (nomes omitidos por confidencialidade):' }),
           ...cv.alocacoes.flatMap((a) => [
             linha(`${a.cliente}: ${a.papel}`, periodo(a)),
             ...a.itens.map(item),

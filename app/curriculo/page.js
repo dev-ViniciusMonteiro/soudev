@@ -8,7 +8,7 @@ import { SITE_URL, jsonLd, site } from '@/lib/site'
 import './curriculo.css'
 
 const title = `Currículo de ${cv.nome}: ${cv.titulo}`
-const description = `Currículo de ${cv.nome}, Tech Lead e desenvolvedor full stack com mais de 8 anos: Node.js, React, Next.js, C#, AWS, e-commerce e IA.`
+const description = `Currículo de ${cv.nome}, Forward Deployed Engineer e dev full stack com mais de 8 anos: Node.js, React, Next.js, AWS, e-commerce e IA.`
 
 export const metadata = {
   title: { absolute: title },
@@ -83,7 +83,7 @@ export default function Curriculo() {
             </h3>
             {periodo(cv.empresa) && <span className="cv-data">{periodo(cv.empresa)}</span>}
           </div>
-          <p className="cv-nota">Consultoria de tecnologia (CLT). Principais projetos em clientes de grande porte (nomes omitidos por confidencialidade):</p>
+          <p className="cv-nota">Consultoria de tecnologia (CLT). Cargo atual e principais projetos em clientes de grande porte (nomes omitidos por confidencialidade):</p>
           {cv.alocacoes.map((a) => (
             <div key={a.cliente} className="cv-alocacao">
               <div className="cv-empresa">
