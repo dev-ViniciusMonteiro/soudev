@@ -242,7 +242,7 @@ export class Cena {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     alvo.appendChild(this.renderer.domElement);
     this.matVerso = new THREE.MeshStandardMaterial({ map: texturaVerso(), roughness: 0.55 });

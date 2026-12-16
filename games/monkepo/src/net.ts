@@ -1,12 +1,11 @@
 // Rede das salas: conexão direta entre os navegadores (WebRTC via Trystero, sem servidor próprio).
 // Com ?rede=local na URL usa BroadcastChannel (abas do mesmo navegador), para testes.
 
-import { joinRoom, selfId as trysteroSelfId } from 'trystero';
+import { joinRoom } from 'trystero';
 
 export type Handler = (data: unknown, peer: string) => void;
 
 export interface Net {
-  selfId: string;
   send(type: string, data: unknown, target?: string): void;
   on(type: string, handler: Handler): void;
   onJoin(cb: (peer: string) => void): void;
@@ -40,22 +39,22 @@ function base(): { handlers: Map<string, Handler[]>; dispatch: (env: Envelope, p
 
 function trysteroNet(code: string): Net {
   // A senha (o próprio código) criptografa a troca de conexão entre os jogadores.
-  const room = joinRoom({ appId: APP_ID, password: code }, code);
+  // identity 'none': identidade nova a cada aba, sem guardar chaves no navegador.
+  const room = joinRoom({ appId: APP_ID, password: code, identity: 'none' }, code);
   const msg = room.makeAction<string>('msg');
   const b = base();
-  msg.onMessage = (raw, ctx) => {
+  msg.onMessage((raw, ctx) => {
     try {
       b.dispatch(JSON.parse(raw) as Envelope, ctx.peerId);
     } catch {
       /* mensagem inválida */
     }
-  };
+  });
   const joins: ((p: string) => void)[] = [];
   const leaves: ((p: string) => void)[] = [];
-  room.onPeerJoin = (p) => joins.forEach((cb) => cb(p));
-  room.onPeerLeave = (p) => leaves.forEach((cb) => cb(p));
+  room.onPeerJoin(({ peerId }) => joins.forEach((cb) => cb(peerId)), { replay: true });
+  room.onPeerLeave(({ peerId }) => leaves.forEach((cb) => cb(peerId)));
   return {
-    selfId: trysteroSelfId,
     send: (t, d, target) => void msg.send(JSON.stringify({ t, d }), target ? { target } : undefined).catch(() => {}),
     on: b.on,
     onJoin: (cb) => joins.push(cb),
@@ -95,7 +94,6 @@ function localNet(code: string): Net {
   };
   addEventListener('pagehide', leave);
   return {
-    selfId,
     send: (t, d, target) => post({ kind: 'msg', to: target, env: { t, d } }),
     on: b.on,
     onJoin: (cb) => joins.push(cb),

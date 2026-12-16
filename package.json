@@ -17,30 +17,30 @@
     "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
-    "docx": "^9.11.0",
-    "dompurify": "^3.4.17",
-    "fflate": "^0.8.2",
+    "docx": "^9.17.0",
+    "dompurify": "^3.5.1",
+    "fflate": "^0.8.4",
     "leaflet": "^1.9.4",
-    "lucide": "^1.17.0",
-    "mammoth": "^1.13.0",
-    "marked": "^15.0.12",
-    "next": "^16.4.1",
+    "lucide": "^1.93.0",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.2",
+    "next": "^16.5.2",
     "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "simplex-noise": "^4.0.3",
-    "three": "^0.160.1",
-    "trystero": "0.25.4"
+    "three": "^0.187.0",
+    "trystero": "^0.27.0"
   },
   "type": "module",
   "engines": {
     "node": "24.x"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
-    "@types/three": "^0.160.0",
-    "typescript": "^5.6.3",
-    "vite": "^6.4.6"
+    "@playwright/test": "^1.66.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
   }
 }

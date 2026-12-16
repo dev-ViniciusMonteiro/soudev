@@ -138,7 +138,7 @@ function ruidoEm(c: AudioContext, destino: AudioNode, t: number, dur: number, ti
 }
 
 /** Saturação leve (dá peso ao bumbo e ao baixo). */
-let curvaSat: Float32Array | null = null;
+let curvaSat: Float32Array<ArrayBuffer> | null = null;
 function saturador(c: AudioContext, quanto = 2.5): WaveShaperNode {
   if (!curvaSat) {
     curvaSat = new Float32Array(1024);
