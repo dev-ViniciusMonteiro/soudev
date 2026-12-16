@@ -3,7 +3,7 @@ import { ImageResponse } from 'next/og'
 export const ogSize = { width: 1200, height: 630 }
 
 // Imagem de compartilhamento (WhatsApp, LinkedIn, X, Google Discover).
-export function renderOg({ badge, title, subtitle }) {
+export function renderOg({ badge, title, subtitle, rodape = 'Grátis · Sem cadastro · Roda no seu navegador' }) {
   return new ImageResponse(
     (
       <div
@@ -49,7 +49,7 @@ export function renderOg({ badge, title, subtitle }) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', fontSize: 26, color: '#5e5a52' }}>Grátis · Sem cadastro · Roda no seu navegador</div>
+        <div style={{ display: 'flex', fontSize: 26, color: '#5e5a52' }}>{rodape}</div>
       </div>
     ),
     ogSize,

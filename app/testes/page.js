@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import VitrineTestes from '@/components/teste/VitrineTestes'
+import { openGraph } from '@/lib/seo'
 
 export const metadata = {
   title: 'Qualidade e testes: tudo testado e funcional',
   description: 'Todos os apps e sistemas do soudev são testados automaticamente num navegador real, com prints de evidência de cada etapa.',
   alternates: { canonical: '/testes' },
+  openGraph: openGraph({ title: 'Qualidade e testes', description: 'Testes automatizados num navegador real, com prints de evidência de cada etapa.', url: '/testes' }),
 }
 
 export default function TestesPage() {

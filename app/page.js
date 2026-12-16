@@ -5,6 +5,8 @@ import Comentarios from '@/components/Comentarios'
 import Fileira from '@/components/Fileira'
 import JogosPorModo from '@/components/JogosPorModo'
 import { DESTAQUES, bannerDaFerramenta, bannerDoApp, bannerDoJogo, bannerDoSistema, bannerPessoal } from '@/lib/banners'
+import { totalDeProjetos } from '@/lib/projetos'
+import { PESSOA_ID, SITE_ID, openGraph, pessoa } from '@/lib/seo'
 import { SITE_URL, jsonLd, site } from '@/lib/site'
 import { categories, tools } from '@/lib/tools'
 import { nichos } from '@/lib/sistemas/nichos'
@@ -12,32 +14,32 @@ import { MODOS, games } from '@/lib/games'
 import { apps } from '@/lib/apps'
 import { devTools } from '@/lib/dev/ferramentas'
 
+const title = 'Vinicius Monteiro: Desenvolvedor Full Stack e Tech Lead no Brasil'
+const description = `Desenvolvedor full stack e Tech Lead com mais de 8 anos de experiência e ${totalDeProjetos} projetos no ar: sistemas, apps, jogos e ferramentas grátis para usar agora.`
+
 export const metadata = {
+  title: { absolute: title },
+  description,
   alternates: { canonical: '/' },
+  openGraph: openGraph({ title, description, url: '/', imagem: false }),
 }
 
-const structured = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: site.shortName,
-    alternateName: `Ferramentas grátis de ${site.name}`,
-    url: SITE_URL,
-    description: site.description,
-    inLanguage: 'pt-BR',
-    publisher: { '@id': `${SITE_URL}/#vinicius` },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    '@id': `${SITE_URL}/#vinicius`,
-    name: site.name,
-    jobTitle: site.role,
-    url: SITE_URL,
-    sameAs: [site.instagram],
-    knowsAbout: ['Desenvolvimento web', 'E-commerce', 'Inteligência artificial', 'Next.js', 'React'],
-  },
-]
+const structured = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': SITE_ID,
+      name: site.shortName,
+      alternateName: ['Vinicius Monteiro', 'soudev'],
+      url: SITE_URL,
+      description,
+      inLanguage: 'pt-BR',
+      publisher: { '@id': PESSOA_ID },
+    },
+    pessoa,
+  ],
+}
 
 const servicos = [
   ['Sites e aplicações web', 'Rápidos, responsivos e feitos para vender.'],
@@ -57,8 +59,6 @@ const destaques = DESTAQUES.map((d) => ({ ...itens[d.tipo].find((i) => i.slug ==
 
 // Jogos para o filtro por modo (só o que o componente do navegador precisa).
 const jogos = games.map((g) => ({ slug: g.slug, name: g.name, short: g.short, modos: g.modos, banner: bannerDoJogo(g.slug) }))
-
-const total = Object.values(itens).reduce((s, l) => s + l.length, 0)
 
 function Cabeca({ titulo, qtd, texto, href }) {
   return (
@@ -87,7 +87,7 @@ export default function Home() {
         </Link>
         <div className="intro-texto">
           <h1>
-            Oi, eu sou o Vinicius. Faço ferramentas que resolvem <span className="marca-texto">problemas do dia a dia</span>.
+            Oi, eu sou o Vinicius Monteiro, desenvolvedor full stack. Faço ferramentas que resolvem <span className="marca-texto">problemas do dia a dia</span>.
           </h1>
           <blockquote className="frase-autoral">
             <p>“Se o amanhã já pode fazer o que hoje parece impossível, será que estamos limitados pela tecnologia ou pela nossa capacidade de imaginar?”</p>
@@ -106,7 +106,7 @@ export default function Home() {
         <div className="secao-cabeca">
           <h2>Destaques</h2>
           <p className="muted">
-            {total} projetos no ar, todos grátis e direto no navegador. Comece pelos que mais impressionam.
+            {totalDeProjetos} projetos no ar, todos grátis e direto no navegador. Comece pelos que mais impressionam.
           </p>
         </div>
         <div className="destaques">
@@ -179,7 +179,7 @@ export default function Home() {
           </p>
           <p>
             Criei este site para deixar de graça as ferramentas que mais facilitam o dia a dia. Elas são rápidas, simples e não guardam os seus
-            dados. <Link href="/curriculo">Veja meu currículo completo</Link>.
+            dados. <Link href="/sobre">Saiba mais sobre mim</Link> ou <Link href="/curriculo">veja meu currículo completo</Link>.
           </p>
         </div>
         <dl className="servicos">

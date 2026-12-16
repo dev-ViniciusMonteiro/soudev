@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import CartaoBanner from '@/components/CartaoBanner'
 import { bannerDaFerramenta } from '@/lib/banners'
+import { openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd } from '@/lib/site'
 import { categories, tools } from '@/lib/tools'
 
@@ -11,7 +12,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: '/ferramentas' },
-  openGraph: { title, description, url: '/ferramentas' },
+  openGraph: openGraph({ title, description, url: '/ferramentas', imagem: false }),
 }
 
 export default function ToolsIndex() {

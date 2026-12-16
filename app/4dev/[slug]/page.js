@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 import DevRenderer from '@/components/dev/DevRenderer'
 import EvidenciasTeste from '@/components/teste/EvidenciasTeste'
 import { devTools, getDevTool } from '@/lib/dev/ferramentas'
-import { SITE_URL, jsonLd, site } from '@/lib/site'
+import { autor, metaDescricao, openGraph, trilha } from '@/lib/seo'
+import { SITE_URL, jsonLd } from '@/lib/site'
 
 export const dynamicParams = false
 
@@ -17,10 +18,10 @@ export async function generateMetadata({ params }) {
   if (!t) return {}
   return {
     title: t.titulo,
-    description: t.descricao,
+    description: metaDescricao(t.descricao),
     keywords: t.keywords,
     alternates: { canonical: `/4dev/${slug}` },
-    openGraph: { title: t.titulo, description: t.descricao, url: `/4dev/${slug}` },
+    openGraph: openGraph({ title: t.titulo, description: metaDescricao(t.descricao), url: `/4dev/${slug}`, imagem: false }),
   }
 }
 
@@ -31,6 +32,7 @@ export default async function DevToolPage({ params }) {
   const outras = devTools.filter((x) => x.slug !== slug)
   const url = `${SITE_URL}/4dev/${slug}`
   const structured = [
+    trilha([['4dev', '/4dev'], [t.nome, `/4dev/${slug}`]]),
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
@@ -42,7 +44,7 @@ export default async function DevToolPage({ params }) {
       inLanguage: 'pt-BR',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-      author: { '@type': 'Person', name: site.name, url: SITE_URL },
+      author: autor,
     },
     {
       '@context': 'https://schema.org',

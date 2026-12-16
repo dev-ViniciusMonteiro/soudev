@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd } from '@/lib/site'
 import { MODOS, games } from '@/lib/games'
 import { bannerDoJogo } from '@/lib/banners'
@@ -11,7 +12,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: '/jogos' },
-  openGraph: { title, description, url: '/jogos' },
+  openGraph: openGraph({ title, description, url: '/jogos', imagem: false }),
 }
 
 export default function GamesIndex() {

@@ -13,7 +13,8 @@
     "build:treino-exercicios": "node lib/treino/gerar-exercicios.mjs",
     "build:sistemas-nuvem": "node lib/sistemas/apps-script/build-nuvem.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "docx": "^9.11.0",

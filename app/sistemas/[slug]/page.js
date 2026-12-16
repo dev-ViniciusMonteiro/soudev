@@ -2,7 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import CartaoBanner from '@/components/CartaoBanner'
-import { SITE_URL, jsonLd, site } from '@/lib/site'
+import { autor, metaDescricao, openGraph } from '@/lib/seo'
+import { SITE_URL, jsonLd } from '@/lib/site'
 import { getNicho, modulos, nichos } from '@/lib/sistemas/nichos'
 import { bannerDoSistema } from '@/lib/banners'
 
@@ -19,10 +20,10 @@ export async function generateMetadata({ params }) {
   const url = `/sistemas/${n.slug}`
   return {
     title: n.titulo,
-    description: n.description,
+    description: metaDescricao(n.description),
     keywords: n.keywords,
     alternates: { canonical: url },
-    openGraph: { type: 'website', title: n.titulo, description: n.description, url },
+    openGraph: openGraph({ title: n.titulo, description: metaDescricao(n.description), url, imagem: false }),
   }
 }
 
@@ -57,7 +58,8 @@ export default async function NichoPage({ params }) {
       inLanguage: 'pt-BR',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-      author: { '@type': 'Person', name: site.name, url: SITE_URL },
+      image: `${SITE_URL}${bannerDoSistema(n.slug)}`,
+      author: autor,
       featureList: n.recursos.map(([t]) => t),
     },
     {

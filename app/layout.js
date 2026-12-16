@@ -22,19 +22,20 @@ const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variabl
 const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Ferramentas Online Grátis: PDF, Calculadoras e Geradores',
+    default: 'Vinicius Monteiro: Desenvolvedor Full Stack e Tech Lead no Brasil',
     template: `%s | ${site.shortName}`,
   },
   description: site.description,
   applicationName: site.shortName,
-  authors: [{ name: site.name, url: SITE_URL }],
+  authors: [{ name: site.name, url: `${SITE_URL}/sobre` }],
   creator: site.name,
   publisher: site.name,
-  category: 'utilities',
+  category: 'technology',
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: { type: 'website', locale: 'pt_BR', siteName: site.shortName },
   twitter: { card: 'summary_large_image' },
@@ -43,7 +44,10 @@ export const metadata = {
     follow: true,
     googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   },
-  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
+  verification: {
+    ...(googleVerification ? { google: googleVerification } : {}),
+    ...(bingVerification ? { other: { 'msvalidate.01': bingVerification } } : {}),
+  },
 }
 
 export const viewport = {
@@ -60,6 +64,7 @@ const menu = [
   ['/apps', 'Apps'],
   ['/4dev', '4dev'],
   ['/jogos', 'Jogos'],
+  ['/sobre', 'Sobre mim'],
   ['/curriculo', 'Currículo'],
   ['/servicos', 'Serviços e orçamento'],
   [site.instagram, 'Instagram'],
@@ -113,6 +118,7 @@ export default function RootLayout({ children }) {
             </nav>
             <nav className="footer-col" aria-label="Sobre mim">
               <p className="rotulo">Sobre mim</p>
+              <Link href="/sobre">Quem é Vinicius Monteiro</Link>
               <Link href="/curriculo">Currículo</Link>
               <Link href="/servicos">Serviços e orçamento</Link>
               <a href={site.instagram} target="_blank" rel="noopener noreferrer">Fale comigo</a>

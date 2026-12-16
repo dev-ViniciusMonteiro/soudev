@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import CartaoBanner from '@/components/CartaoBanner'
 import { apps } from '@/lib/apps'
+import { appsComRota as extras } from '@/lib/projetos'
 import { bannerDoApp } from '@/lib/banners'
+import { metaDescricao, openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd } from '@/lib/site'
 
 const title = 'Apps no navegador: treino, editor de vídeo, globo ao vivo e baixador'
@@ -9,17 +11,11 @@ const description = 'Apps completos que rodam no navegador, sem instalar e sem c
 
 export const metadata = {
   title,
-  description,
+  description: metaDescricao(description),
   alternates: { canonical: '/apps' },
-  openGraph: { title, description, url: '/apps' },
+  openGraph: openGraph({ title, description, url: '/apps' }),
 }
 
-// Apps com rota própria (fora de /apps/[slug]) que também aparecem na listagem.
-const extras = [
-  { slug: 'catalogo', nome: 'Catálogo digital', href: '/catalogo', curto: 'Monte a vitrine da sua loja arrastando blocos, compartilhe o link e receba pedidos no WhatsApp. Grátis até 20 produtos.' },
-  { slug: 'jornal', nome: 'Meu Jornal', href: '/jornal', curto: 'Crie seu jornalzinho com cara de jornal de papel: escreva matérias, escolha a manchete, arraste para priorizar e compartilhe o link.' },
-  { slug: 'vinicut', nome: 'Vinicut', href: '/vinicut', curto: 'A rede social do site, com a cara do Orkut: perfil, recados, comunidades e depoimentos.' },
-]
 
 export default function AppsIndex() {
   const structured = {

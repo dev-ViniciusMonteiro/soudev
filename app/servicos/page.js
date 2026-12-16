@@ -1,9 +1,9 @@
 import Link from 'next/link'
+import { autor, metaDescricao, openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd, site } from '@/lib/site'
 import { FAQ_GERAL, servicos } from '@/lib/servicos'
 import { tools } from '@/lib/tools'
-import { apps } from '@/lib/apps'
-import { games } from '@/lib/games'
+import { totalDeProjetos } from '@/lib/projetos'
 import { nichos } from '@/lib/sistemas/nichos'
 import { BotaoAdicionar, BotaoPedir, Carrinho } from '@/components/servicos/Orcamento'
 
@@ -13,13 +13,11 @@ const description =
 
 export const metadata = {
   title: { absolute: `${title} | Vinicius Monteiro` },
-  description,
+  description: metaDescricao(description),
   keywords: servicos.flatMap((s) => s.keywords.slice(0, 3)),
   alternates: { canonical: '/servicos' },
-  openGraph: { title, description, url: '/servicos', type: 'website' },
+  openGraph: openGraph({ title, description: metaDescricao(description), url: '/servicos' }),
 }
-
-const projetosNoAr = tools.length + apps.length + games.length + nichos.length
 
 const exemplos = [
   ['/catalogo', 'Catálogo digital', 'Vitrine com pedido pelo WhatsApp'],
@@ -38,7 +36,7 @@ export default function ServicosPage() {
       name: `${site.name}: desenvolvimento, aulas e IA`,
       url: `${SITE_URL}/servicos`,
       description,
-      founder: { '@type': 'Person', name: site.name, jobTitle: site.role, url: `${SITE_URL}/curriculo` },
+      founder: autor,
       areaServed: [{ '@type': 'Country', name: 'Brasil' }, { '@type': 'City', name: 'Mogi Guaçu' }],
       address: { '@type': 'PostalAddress', addressLocality: 'Mogi Guaçu', addressRegion: 'SP', addressCountry: 'BR' },
       sameAs: [site.instagram],
@@ -75,7 +73,7 @@ export default function ServicosPage() {
         </div>
         <ul className="sv-provas">
           <li><b>8+ anos</b> em grandes empresas</li>
-          <li><b>{projetosNoAr}+</b> projetos no ar neste site</li>
+          <li><b>{totalDeProjetos}</b> projetos no ar neste site</li>
           <li><b>Orçamento</b> grátis e sem compromisso</li>
         </ul>
       </section>

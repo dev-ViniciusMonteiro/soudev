@@ -14,7 +14,6 @@ export async function generateMetadata({ params }) {
   return {
     title: app ? app.nome : 'App',
     robots: { index: false, follow: true },
-    alternates: { canonical: `/apps/${slug}` },
     ...(slug === 'treino' ? { manifest: '/apps/treino/manifest.webmanifest' } : {}),
   }
 }

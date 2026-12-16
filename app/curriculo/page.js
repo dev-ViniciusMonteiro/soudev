@@ -3,17 +3,18 @@ import Link from 'next/link'
 import { BaixarCurriculo } from '@/components/BaixarCurriculo'
 import ChatIdeias from '@/components/ChatIdeias'
 import { curriculo as cv, periodo } from '@/lib/curriculo'
-import { SITE_URL, jsonLd } from '@/lib/site'
+import { SITE_ID, openGraph, pessoa } from '@/lib/seo'
+import { SITE_URL, jsonLd, site } from '@/lib/site'
 import './curriculo.css'
 
 const title = `Currículo de ${cv.nome}: ${cv.titulo}`
-const description = cv.resumo
+const description = `Currículo de ${cv.nome}, Tech Lead e desenvolvedor full stack com mais de 8 anos: Node.js, React, Next.js, C#, AWS, e-commerce e IA.`
 
 export const metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: '/curriculo' },
-  openGraph: { type: 'profile', title, description, url: '/curriculo' },
+  openGraph: openGraph({ type: 'profile', title, description, url: '/curriculo' }),
 }
 
 const host = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
@@ -25,21 +26,9 @@ export default function Curriculo() {
     '@type': 'ProfilePage',
     url: `${SITE_URL}/curriculo`,
     inLanguage: 'pt-BR',
-    mainEntity: {
-      '@type': 'Person',
-      name: cv.nome,
-      jobTitle: cv.titulo,
-      email: `mailto:${cv.email}`,
-      description: cv.resumo,
-      url: `${SITE_URL}/curriculo`,
-      sameAs: cv.links.map(([, url]) => url),
-      worksFor: { '@type': 'Organization', name: cv.empresa.nome },
-      alumniOf: cv.formacao.map(([curso, escola]) => ({ '@type': 'CollegeOrUniversity', name: escola.split(',')[0], description: curso })),
-      hasCredential: cv.certificacoes.map((c) => ({ '@type': 'EducationalOccupationalCredential', name: c })),
-      knowsAbout: cv.competencias.flatMap(([, itens]) => itens.split(', ')),
-      knowsLanguage: cv.idiomas.map(([idioma]) => idioma),
-      address: { '@type': 'PostalAddress', addressRegion: 'SP', addressCountry: 'BR' },
-    },
+    dateModified: site.updated,
+    isPartOf: { '@id': SITE_ID },
+    mainEntity: { ...pessoa, description: cv.resumo },
   }
 
   return (

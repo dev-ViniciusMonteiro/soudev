@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { apps, getApp } from '@/lib/apps'
 import { bannerDoApp } from '@/lib/banners'
+import { autor, metaDescricao, openGraph, trilha } from '@/lib/seo'
 import { SITE_URL, jsonLd } from '@/lib/site'
 
 export const dynamicParams = false
@@ -17,9 +18,10 @@ export async function generateMetadata({ params }) {
   if (!app) return {}
   return {
     title: app.titulo,
-    description: app.descricao,
+    description: metaDescricao(app.descricao),
+    keywords: app.keywords,
     alternates: { canonical: `/apps/${slug}` },
-    openGraph: { title: app.titulo, description: app.descricao, url: `/apps/${slug}` },
+    openGraph: openGraph({ title: app.titulo, description: metaDescricao(app.descricao), url: `/apps/${slug}`, imagem: false }),
   }
 }
 
@@ -28,6 +30,7 @@ export default async function AppPage({ params }) {
   const app = getApp(slug)
   if (!app) notFound()
   const structured = [
+    trilha([['Apps', '/apps'], [app.nome, `/apps/${slug}`]]),
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
@@ -37,6 +40,9 @@ export default async function AppPage({ params }) {
       applicationCategory: 'MultimediaApplication',
       operatingSystem: 'Navegador',
       inLanguage: 'pt-BR',
+      isAccessibleForFree: true,
+      image: `${SITE_URL}${bannerDoApp(app.slug)}`,
+      author: autor,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
     },
     ...(app.faq.length

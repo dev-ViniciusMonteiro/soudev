@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { metaDescricao, openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd } from '@/lib/site'
 import { nichos } from '@/lib/sistemas/nichos'
 import { bannerDoSistema } from '@/lib/banners'
@@ -10,9 +11,9 @@ const description =
 
 export const metadata = {
   title,
-  description,
+  description: metaDescricao(description),
   alternates: { canonical: '/sistemas' },
-  openGraph: { title, description, url: '/sistemas' },
+  openGraph: openGraph({ title, description, url: '/sistemas' }),
 }
 
 const passos = [

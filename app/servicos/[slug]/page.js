@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { SITE_URL, jsonLd, site } from '@/lib/site'
+import { autor, metaDescricao, openGraph } from '@/lib/seo'
+import { SITE_URL, jsonLd } from '@/lib/site'
 import { getServico, servicos } from '@/lib/servicos'
 import { BotaoAdicionar, BotaoPedir, Carrinho } from '@/components/servicos/Orcamento'
 
@@ -15,10 +16,10 @@ export async function generateMetadata({ params }) {
   if (!s) return {}
   return {
     title: { absolute: `${s.titulo} | Vinicius Monteiro` },
-    description: s.descricao,
+    description: metaDescricao(s.descricao),
     keywords: s.keywords,
     alternates: { canonical: `/servicos/${s.slug}` },
-    openGraph: { title: s.titulo, description: s.descricao, url: `/servicos/${s.slug}`, type: 'website' },
+    openGraph: openGraph({ title: s.titulo, description: metaDescricao(s.descricao), url: `/servicos/${s.slug}` }),
   }
 }
 
@@ -35,7 +36,7 @@ export default async function ServicoPage({ params }) {
       serviceType: s.nome,
       description: s.descricao,
       url,
-      provider: { '@type': 'Person', name: site.name, jobTitle: site.role, url: `${SITE_URL}/curriculo` },
+      provider: autor,
       areaServed: { '@type': 'Country', name: 'Brasil' },
       hasOfferCatalog: {
         '@type': 'OfferCatalog',

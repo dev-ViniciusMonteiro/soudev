@@ -6,6 +6,7 @@ import AdSlot from '@/components/AdSlot'
 import CartaoBanner from '@/components/CartaoBanner'
 import ToolRenderer from '@/components/ToolRenderer'
 import EvidenciasTeste from '@/components/teste/EvidenciasTeste'
+import { autor, metaDescricao, openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd, site } from '@/lib/site'
 import { categories, getTool, tools } from '@/lib/tools'
 
@@ -22,11 +23,11 @@ export async function generateMetadata({ params }) {
   const url = `/ferramentas/${tool.slug}`
   return {
     title: tool.title,
-    description: tool.description,
+    description: metaDescricao(tool.description),
     keywords: tool.keywords,
     alternates: { canonical: url },
-    openGraph: { type: 'website', title: tool.title, description: tool.description, url },
-    twitter: { card: 'summary_large_image', title: tool.title, description: tool.description },
+    openGraph: openGraph({ title: tool.title, description: metaDescricao(tool.description), url, imagem: false }),
+    twitter: { card: 'summary_large_image', title: tool.title, description: metaDescricao(tool.description) },
   }
 }
 
@@ -56,7 +57,7 @@ export default async function ToolPage({ params }) {
       inLanguage: 'pt-BR',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-      author: { '@type': 'Person', name: site.name, url: SITE_URL },
+      author: autor,
       dateModified: site.updated,
     },
     {
@@ -122,7 +123,7 @@ export default async function ToolPage({ params }) {
           ))}
           <p className="muted small privacy-note">
             🔒 {tool.privacy ?? 'Esta ferramenta roda inteiramente no seu navegador. Nenhum dado ou arquivo é enviado para servidores.'} Feita por{' '}
-            <Link href="/#sobre">{site.name}</Link>.
+            <Link href="/sobre">{site.name}</Link>.
           </p>
         </section>
       </div>

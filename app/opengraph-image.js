@@ -1,13 +1,14 @@
 import { ogSize, renderOg } from '@/lib/og'
-import { tools } from '@/lib/tools'
+import { totalDeProjetos } from '@/lib/projetos'
 
-export const alt = 'Ferramentas online grátis de Vinicius Monteiro Orlandi'
+export const alt = 'Vinicius Monteiro Orlandi, Tech Lead e desenvolvedor full stack'
 export const size = ogSize
 export const contentType = 'image/png'
 
 export default function Image() {
   return renderOg({
-    title: 'Ferramentas online grátis',
-    subtitle: `${tools.length} ferramentas de PDF, calculadoras 2026, QR Code Pix, recibos e geradores.`,
+    title: 'Desenvolvedor full stack e Tech Lead',
+    subtitle: `${totalDeProjetos} projetos no ar: sistemas, apps, jogos e ferramentas para usar agora.`,
+    rodape: 'Mais de 8 anos de experiência · Atende todo o Brasil',
   })
 }

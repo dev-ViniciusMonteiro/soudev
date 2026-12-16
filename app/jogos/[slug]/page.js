@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation'
 import AdSlot from '@/components/AdSlot'
 import GamePlayer from '@/components/GamePlayer'
 import EvidenciasTeste from '@/components/teste/EvidenciasTeste'
-import { SITE_URL, jsonLd, site } from '@/lib/site'
+import { autor, metaDescricao, openGraph } from '@/lib/seo'
+import { SITE_URL, jsonLd } from '@/lib/site'
 import { games, getGame } from '@/lib/games'
 import { bannerDoJogo } from '@/lib/banners'
 
@@ -21,11 +22,11 @@ export async function generateMetadata({ params }) {
   const url = `/jogos/${game.slug}`
   return {
     title: game.title,
-    description: game.description,
+    description: metaDescricao(game.description),
     keywords: game.keywords,
     alternates: { canonical: url },
-    openGraph: { type: 'website', title: game.title, description: game.description, url },
-    twitter: { card: 'summary_large_image', title: game.title, description: game.description },
+    openGraph: openGraph({ title: game.title, description: metaDescricao(game.description), url, imagem: false }),
+    twitter: { card: 'summary_large_image', title: game.title, description: metaDescricao(game.description) },
   }
 }
 
@@ -51,7 +52,7 @@ export default async function GamePage({ params }) {
       inLanguage: 'pt-BR',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-      author: { '@type': 'Person', name: site.name, url: SITE_URL },
+      author: autor,
     },
     {
       '@context': 'https://schema.org',

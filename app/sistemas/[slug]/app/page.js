@@ -14,7 +14,6 @@ export async function generateMetadata({ params }) {
   return {
     title: nicho ? `${nicho.nome}: demonstração` : 'Sistema',
     robots: { index: false, follow: true },
-    alternates: { canonical: `/sistemas/${slug}` },
   }
 }
 

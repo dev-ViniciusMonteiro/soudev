@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import CopiarCodigo from '@/components/sistemas/CopiarCodigo'
+import { openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd } from '@/lib/site'
 import { nichos } from '@/lib/sistemas/nichos'
 
@@ -11,7 +12,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: '/sistemas/planilha' },
-  openGraph: { title, description, url: '/sistemas/planilha' },
+  openGraph: openGraph({ title, description, url: '/sistemas/planilha' }),
 }
 
 function Caminho({ itens }) {

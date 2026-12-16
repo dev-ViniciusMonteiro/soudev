@@ -1,4 +1,6 @@
 import Editor from '@/components/jornal/Editor'
+import { appGratis, metaDescricao, openGraph } from '@/lib/seo'
+import { jsonLd } from '@/lib/site'
 
 const title = 'Meu Jornal: crie seu jornalzinho grátis, com cara de jornal de papel'
 const description =
@@ -6,11 +8,16 @@ const description =
 
 export const metadata = {
   title,
-  description,
+  description: metaDescricao(description),
   alternates: { canonical: '/jornal' },
-  openGraph: { title, description, url: '/jornal' },
+  openGraph: openGraph({ title, description, url: '/jornal' }),
 }
 
 export default function JornalPage() {
-  return <Editor />
+  return (
+    <>
+      <Editor />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(appGratis({ nome: 'Meu Jornal', descricao: description, url: '/jornal', categoria: 'DesignApplication' }))} />
+    </>
+  )
 }

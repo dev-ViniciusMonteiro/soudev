@@ -1,4 +1,6 @@
 import Catalogo from '@/components/catalogo/Editor'
+import { appGratis, metaDescricao, openGraph } from '@/lib/seo'
+import { jsonLd } from '@/lib/site'
 
 const title = 'Catálogo digital grátis com pedido pelo WhatsApp'
 const description =
@@ -6,11 +8,16 @@ const description =
 
 export const metadata = {
   title,
-  description,
+  description: metaDescricao(description),
   alternates: { canonical: '/catalogo' },
-  openGraph: { title, description, url: '/catalogo' },
+  openGraph: openGraph({ title, description, url: '/catalogo' }),
 }
 
 export default function CatalogoPage() {
-  return <Catalogo />
+  return (
+    <>
+      <Catalogo />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(appGratis({ nome: 'Catálogo digital', descricao: description, url: '/catalogo', categoria: 'BusinessApplication' }))} />
+    </>
+  )
 }

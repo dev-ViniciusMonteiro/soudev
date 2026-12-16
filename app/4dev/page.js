@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { devTools } from '@/lib/dev/ferramentas'
+import { openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd } from '@/lib/site'
 
 const title = '4dev: ferramentas grátis para programadores'
@@ -9,7 +10,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: '/4dev' },
-  openGraph: { title, description, url: '/4dev' },
+  openGraph: openGraph({ title, description, url: '/4dev' }),
 }
 
 export default function DevIndex() {
