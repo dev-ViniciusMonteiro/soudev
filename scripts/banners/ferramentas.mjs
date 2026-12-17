@@ -70,6 +70,7 @@ export const ferramentas = [
   /* Trabalho e finanças */
   f('trabalho', 'calculadora-rescisao', 'Rescisão', ['Quanto você recebe', '*ao sair da empresa*'], [['📋', 'Verbas rescisórias'], ['🏦', 'Multa do FGTS'], ['💰', 'Valor líquido'], ['📅', 'Tabelas 2026']]),
   f('trabalho', 'calculadora-salario-liquido', 'Salário Líquido', ['Quanto cai', '*na sua conta*'], [['💵', 'Salário bruto'], ['🧾', 'INSS'], ['🏛️', 'Imposto de Renda'], ['📅', 'Tabelas 2026']]),
+  f('trabalho', 'simulador-ir-2027', 'Simulador do IR 2027', ['Pagar ou restituir', '*na declaração de 2027*'], [['🧾', 'Vários empregos'], ['🏛️', 'Isenção até R$ 60 mil'], ['📉', 'Redutor da Lei 15.270'], ['💰', 'Saldo na hora']]),
   f('trabalho', 'calculadora-ferias-13', 'Férias e 13º', ['Calcule as férias', '*e o décimo terceiro*'], [['🏖️', 'Férias com 1/3'], ['💸', 'Abono'], ['🎁', '13º salário'], ['📅', 'Tabelas 2026']]),
   f('trabalho', 'juros-compostos', 'Juros Compostos', ['Veja o seu dinheiro', '*crescer mês a mês*'], [['📈', 'Evolução'], ['💰', 'Aportes mensais'], ['📊', 'Gráfico'], ['🎯', 'Metas']]),
   f('trabalho', 'calculadora-horas-extras', 'Horas Extras', ['Cada hora extra', '*no valor certo*'], [['⏰', '50% e 100%'], ['🌙', 'Adicional noturno'], ['📅', 'Reflexo no DSR'], ['💰', 'Total a receber']]),

@@ -16,6 +16,7 @@ const components = {
   'remover-fundo': dynamic(() => import('./tools/RemoverFundo'), { loading }),
   'calculadora-rescisao': dynamic(() => import('./tools/Rescisao'), { loading }),
   'calculadora-salario-liquido': dynamic(() => import('./tools/SalarioLiquido'), { loading }),
+  'simulador-ir-2027': dynamic(() => import('./tools/SimuladorIr2027'), { loading }),
   'calculadora-ferias-13': dynamic(() => import('./tools/Ferias13'), { loading }),
   'juros-compostos': dynamic(() => import('./tools/JurosCompostos'), { loading }),
   'calculadora-porcentagem': dynamic(() => import('./tools/Porcentagem'), { loading }),

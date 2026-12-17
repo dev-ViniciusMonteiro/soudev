@@ -1,0 +1,49 @@
+{
+  "tipo": "ferramenta",
+  "slug": "simulador-ir-2027",
+  "nome": "Simulador do IR 2027 (ano-base 2026)",
+  "ok": true,
+  "geradoEm": "2026-12-17T14:33:52.632Z",
+  "passos": [
+    {
+      "titulo": "C1 · Uma fonte isenta, com retido e restituição",
+      "detalhe": "R$ 54 mil no ano: imposto de R$ 1.750,09 zerado pelo redutor e restituição dos R$ 600,00 retidos",
+      "img": "/testes/img/ferramenta-simulador-ir-2027-01.jpg"
+    },
+    {
+      "titulo": "C2 · Dois empregos que somados saem da isenção",
+      "detalhe": "R$ 40 mil + R$ 40 mil: redutor parcial de R$ 783,73, R$ 5.911,61 a pagar e o aviso de que cada fonte sozinha seria isenta",
+      "img": "/testes/img/ferramenta-simulador-ir-2027-02.jpg"
+    },
+    {
+      "titulo": "C3 · Rendimento acima do teto do redutor",
+      "detalhe": "R$ 120 mil: sem redutor, simplificado escolhido (R$ 17.244,34 contra R$ 19.345,34) e R$ 8.244,34 a pagar após os R$ 9.000 retidos",
+      "img": "/testes/img/ferramenta-simulador-ir-2027-03.jpg"
+    },
+    {
+      "titulo": "C4 · Entrada inválida",
+      "detalhe": "Com \"abc\" no rendimento e R$ -500 no IR retido, a tela mostra os dois erros em português e nenhum saldo",
+      "img": "/testes/img/ferramenta-simulador-ir-2027-04.jpg"
+    },
+    {
+      "titulo": "C4 · Entrada inválida corrigida",
+      "detalhe": "Depois de corrigir para R$ 54.000 e R$ 600, os erros somem e aparece a restituição de R$ 600,00",
+      "img": "/testes/img/ferramenta-simulador-ir-2027-05.jpg"
+    },
+    {
+      "titulo": "C5 · Limite de 5 fontes",
+      "detalhe": "Com 5 fontes o botão de adicionar fica desativado e aparece o aviso de limite",
+      "img": "/testes/img/ferramenta-simulador-ir-2027-06.jpg"
+    },
+    {
+      "titulo": "C5 · Adicionar e remover fontes (limites)",
+      "detalhe": "Removida a fonte 3, as outras mantêm os valores; com 1 fonte o botão Remover fica desativado",
+      "img": "/testes/img/ferramenta-simulador-ir-2027-07.jpg"
+    },
+    {
+      "titulo": "C6 · Tela de celular",
+      "detalhe": "Em 390 px: R$ 70 mil + R$ 30 mil dão R$ 11.744,34 a pagar, com o aviso de soma e o aviso legal legíveis e sem rolagem horizontal",
+      "img": "/testes/img/ferramenta-simulador-ir-2027-08.jpg"
+    }
+  ]
+}

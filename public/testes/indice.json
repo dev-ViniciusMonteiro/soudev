@@ -1,7 +1,7 @@
 {
-  "geradoEm": "2026-12-17T12:01:56.197Z",
-  "total": 48,
-  "ok": 48,
+  "geradoEm": "2026-12-17T14:34:13.536Z",
+  "total": 49,
+  "ok": 49,
   "itens": [
     {
       "tipo": "4dev",
@@ -317,6 +317,15 @@
       "geradoEm": "2026-12-17T12:01:55.247Z",
       "prints": 6,
       "capa": "/testes/img/ferramenta-prompt-certo-foto-ia-01.jpg"
+    },
+    {
+      "tipo": "ferramenta",
+      "slug": "simulador-ir-2027",
+      "nome": "Simulador do IR 2027 (ano-base 2026)",
+      "ok": true,
+      "geradoEm": "2026-12-17T14:33:52.632Z",
+      "prints": 8,
+      "capa": "/testes/img/ferramenta-simulador-ir-2027-01.jpg"
     },
     {
       "tipo": "jogo",
