@@ -1,7 +1,7 @@
 {
-  "geradoEm": "2026-12-17T10:47:46.547Z",
-  "total": 47,
-  "ok": 47,
+  "geradoEm": "2026-12-17T12:01:56.197Z",
+  "total": 48,
+  "ok": 48,
   "itens": [
     {
       "tipo": "4dev",
@@ -308,6 +308,15 @@
       "geradoEm": "2026-11-02T01:16:14.329Z",
       "prints": 2,
       "capa": "/testes/img/ferramenta-organizador-de-mesas-01.jpg"
+    },
+    {
+      "tipo": "ferramenta",
+      "slug": "prompt-certo-foto-ia",
+      "nome": "Prompt Certo: pedido de IA para sua foto",
+      "ok": true,
+      "geradoEm": "2026-12-17T12:01:55.247Z",
+      "prints": 6,
+      "capa": "/testes/img/ferramenta-prompt-certo-foto-ia-01.jpg"
     },
     {
       "tipo": "jogo",

@@ -69,6 +69,7 @@ const components = {
   'controle-de-caixa-mercado': dynamic(() => import('./tools/CaixaMercado'), { loading }),
   'como-funcionam-os-golpes': dynamic(() => import('./tools/GolpesDemo'), { loading }),
   'buscar-eventos': dynamic(() => import('./tools/BuscadorEventos'), { loading }),
+  'prompt-certo-foto-ia': dynamic(() => import('./tools/PromptCerto'), { loading }),
   'calculadora-de-odds-poker': dynamic(() => import('./tools/poker-odds/OddsPoker'), { loading }),
   'quem-esta-no-meu-wifi': dynamic(() => import('./tools/central-wifi/CentralWifi'), { loading }),
 }

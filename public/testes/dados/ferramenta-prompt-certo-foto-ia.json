@@ -1,0 +1,39 @@
+{
+  "tipo": "ferramenta",
+  "slug": "prompt-certo-foto-ia",
+  "nome": "Prompt Certo: pedido de IA para sua foto",
+  "ok": true,
+  "geradoEm": "2026-12-17T12:01:55.247Z",
+  "passos": [
+    {
+      "titulo": "C1 · Gerar prompt de foto anos 80",
+      "detalhe": "Prompt em português com estilo anos 80 e a trava de rosto; botão mostra \"Copiado!\" e o texto copiado é idêntico à prévia",
+      "img": "/testes/img/ferramenta-prompt-certo-foto-ia-01.jpg"
+    },
+    {
+      "titulo": "C2 · Prompt muda ao alterar as opções",
+      "detalhe": "Foto profissional com fundo \"escritório claro\" e \"camisa azul\" no prompt, atualizado sem recarregar e com a trava de rosto",
+      "img": "/testes/img/ferramenta-prompt-certo-foto-ia-02.jpg"
+    },
+    {
+      "titulo": "C3 · Texto livre acima do limite",
+      "detalhe": "350 caracteres colados viram 200 (contador 200/200) e o prompt não tem linha em branco nem texto além do limite",
+      "img": "/testes/img/ferramenta-prompt-certo-foto-ia-03.jpg"
+    },
+    {
+      "titulo": "C4 · Idioma em inglês e decorar ambiente",
+      "detalhe": "Prompt em inglês para decorar a sala, com a trava de manter a estrutura do cômodo (layout, paredes, janelas) no lugar da trava de rosto",
+      "img": "/testes/img/ferramenta-prompt-certo-foto-ia-04.jpg"
+    },
+    {
+      "titulo": "C5 · Cópia bloqueada pelo navegador",
+      "detalhe": "Sem permissão de cópia a página não quebra: o prompt fica todo selecionado e aparece o aviso para copiar com Ctrl+C",
+      "img": "/testes/img/ferramenta-prompt-certo-foto-ia-05.jpg"
+    },
+    {
+      "titulo": "C6 · Uso no celular e sem rede",
+      "detalhe": "Em 390 px, restaurar foto em preto e branco: sem rolagem horizontal, alvos com 44 px ou mais e nenhuma requisição de rede ao montar ou copiar",
+      "img": "/testes/img/ferramenta-prompt-certo-foto-ia-06.jpg"
+    }
+  ]
+}
