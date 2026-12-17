@@ -14,7 +14,9 @@
     "build:sistemas-nuvem": "node lib/sistemas/apps-script/build-nuvem.mjs",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "esteira": "node esteira/servidor.mjs --abrir",
+    "esteira:testar": "node esteira/testes/fluxo-completo.mjs"
   },
   "dependencies": {
     "docx": "^9.17.0",
