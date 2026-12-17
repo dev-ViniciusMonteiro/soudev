@@ -1,0 +1,39 @@
+{
+  "tipo": "ferramenta",
+  "slug": "escala-5x2-montador-folgas",
+  "nome": "Escala 5x2: montador de folgas",
+  "ok": true,
+  "geradoEm": "2026-12-17T10:47:43.885Z",
+  "passos": [
+    {
+      "titulo": "C1 · Escala básica com lacuna",
+      "detalhe": "4 pessoas, 7 dias, mínimo 2: grade de 4 semanas com 5 dias de trabalho por pessoa, 14 contra 20 dias-pessoa, cobertura completa e nenhum dia destacado; link do currículo leva a /curriculo#contato, sem chamada de venda",
+      "img": "/testes/img/ferramenta-escala-5x2-montador-folgas-01.jpg"
+    },
+    {
+      "titulo": "C2 · Equipe pequena com custo",
+      "detalhe": "2 pessoas e mínimo 2: lacuna de 4 dias-pessoa (32 h), 16 dias destacados, hora de R$ 10 e extra de R$ 15; contratar R$ 2.000 contra R$ 2.400 de hora extra",
+      "img": "/testes/img/ferramenta-escala-5x2-montador-folgas-02.jpg"
+    },
+    {
+      "titulo": "C3 · Entrada inválida",
+      "detalhe": "31 funcionários, 25 h abertas, mínimo 0, carga vazia e salário negativo: mensagens em português para cada campo e nenhuma grade",
+      "img": "/testes/img/ferramenta-escala-5x2-montador-folgas-03.jpg"
+    },
+    {
+      "titulo": "C4 · Exportar imagem e PDF",
+      "detalhe": "PNG de 3052 px com grade, nomes e aviso de simulação; a impressão abre em A4 deitado só com a escala e o aviso, sem menu, anúncio nem rodapé",
+      "img": "/testes/img/ferramenta-escala-5x2-montador-folgas-04.jpg"
+    },
+    {
+      "titulo": "C5 · Celular 360px",
+      "detalhe": "Em 390 e 360 px a página não rola para o lado; só a grade rola, os campos ocupam a largura toda e os botões têm 44 px de altura",
+      "img": "/testes/img/ferramenta-escala-5x2-montador-folgas-05.jpg"
+    },
+    {
+      "titulo": "C6 · Rodízio de domingos",
+      "detalhe": "5 pessoas: domingos trabalhados 3, 3, 3, 3, 3 de 4; ninguém trabalha todos e a diferença é no máximo 1; cada linha tem 5 dias por semana",
+      "img": "/testes/img/ferramenta-escala-5x2-montador-folgas-06.jpg"
+    }
+  ]
+}

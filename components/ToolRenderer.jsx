@@ -33,6 +33,7 @@ const components = {
   'assinar-pdf': dynamic(() => import('./tools/AssinarPdf'), { loading }),
   'heic-para-jpg': dynamic(() => import('./tools/HeicJpg'), { loading }),
   'calculadora-horas-extras': dynamic(() => import('./tools/HorasExtras'), { loading }),
+  'escala-5x2-montador-folgas': dynamic(() => import('./tools/Escala52'), { loading }),
   'calculadora-seguro-desemprego': dynamic(() => import('./tools/SeguroDesemprego'), { loading }),
   'simulador-financiamento': dynamic(() => import('./tools/Financiamento'), { loading }),
   'consulta-cep': dynamic(() => import('./tools/ConsultaCep'), { loading }),

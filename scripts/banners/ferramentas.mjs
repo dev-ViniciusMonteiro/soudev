@@ -73,6 +73,7 @@ export const ferramentas = [
   f('trabalho', 'calculadora-ferias-13', 'Férias e 13º', ['Calcule as férias', '*e o décimo terceiro*'], [['🏖️', 'Férias com 1/3'], ['💸', 'Abono'], ['🎁', '13º salário'], ['📅', 'Tabelas 2026']]),
   f('trabalho', 'juros-compostos', 'Juros Compostos', ['Veja o seu dinheiro', '*crescer mês a mês*'], [['📈', 'Evolução'], ['💰', 'Aportes mensais'], ['📊', 'Gráfico'], ['🎯', 'Metas']]),
   f('trabalho', 'calculadora-horas-extras', 'Horas Extras', ['Cada hora extra', '*no valor certo*'], [['⏰', '50% e 100%'], ['🌙', 'Adicional noturno'], ['📅', 'Reflexo no DSR'], ['💰', 'Total a receber']]),
+  f('trabalho', 'escala-5x2-montador-folgas', 'Escala 5x2', ['Folgas em rodízio', '*sem fechar a porta*'], [['📅', '4 semanas'], ['🔁', 'Domingos revezados'], ['⚠️', 'Lacuna de cobertura'], ['💰', 'Contratar ou hora extra']]),
   f('trabalho', 'calculadora-seguro-desemprego', 'Seguro-Desemprego', ['Quanto e quantas', '*parcelas você recebe*'], [['💵', 'Valor da parcela'], ['🔢', 'Nº de parcelas'], ['📅', 'Regras 2026'], ['⚡', 'Na hora']]),
   f('trabalho', 'simulador-financiamento', 'Financiamento', ['Simule as parcelas', '*antes de assinar*'], [['🏠', 'Casa ou carro'], ['📉', 'SAC'], ['📊', 'Price'], ['🧾', 'Tabela completa']]),
   f('trabalho', 'tabela-fipe', 'Tabela FIPE', ['O preço justo', '*do seu veículo*'], [['🚗', 'Carros'], ['🏍️', 'Motos'], ['🚚', 'Caminhões'], ['⚖️', 'Compare o anúncio']]),

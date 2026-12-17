@@ -1,7 +1,7 @@
 {
-  "geradoEm": "2026-11-11T22:41:26.432Z",
-  "total": 46,
-  "ok": 46,
+  "geradoEm": "2026-12-17T10:47:46.547Z",
+  "total": 47,
+  "ok": 47,
   "itens": [
     {
       "tipo": "4dev",
@@ -272,6 +272,15 @@
       "geradoEm": "2026-11-02T01:16:28.227Z",
       "prints": 2,
       "capa": "/testes/img/ferramenta-divisao-de-tarefas-01.jpg"
+    },
+    {
+      "tipo": "ferramenta",
+      "slug": "escala-5x2-montador-folgas",
+      "nome": "Escala 5x2: montador de folgas",
+      "ok": true,
+      "geradoEm": "2026-12-17T10:47:43.885Z",
+      "prints": 6,
+      "capa": "/testes/img/ferramenta-escala-5x2-montador-folgas-01.jpg"
     },
     {
       "tipo": "ferramenta",
