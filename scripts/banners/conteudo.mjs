@@ -192,6 +192,42 @@ export const banners = [
       </svg>
       ${em('🎵', 90, 760, 120)}${em('🎶', 80, 120, 140)}`,
   },
+  {
+    tipo: 'jogos',
+    slug: 'pipa-no-fio',
+    tag: 'JOGO DE UM TOQUE',
+    titulo: 'Pipa no Fio',
+    chamada: ['Segure para subir', '*e passe entre os fios!*'],
+    cores: ['#ff9f4a', '#4cc9f0'],
+    selos: [['🪁', 'Um toque só'], ['📅', 'Desafio do dia'], ['🔗', 'Link para o amigo'], ['📱', 'Feito para o celular']],
+    cena: `
+      <svg class="cidade" viewBox="0 0 1000 768">
+        <defs>
+          <linearGradient id="ceu-pipa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2160"/><stop offset=".45" stop-color="#7a3a8c"/><stop offset=".8" stop-color="#e8613c"/><stop offset="1" stop-color="#ffc46b"/></linearGradient>
+          <radialGradient id="sol-pipa"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ff9f4a"/><stop offset="1" stop-color="#ff9f4a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="1000" height="768" fill="url(#ceu-pipa)"/>
+        <circle cx="720" cy="560" r="260" fill="url(#sol-pipa)"/>
+        ${Array.from({ length: 30 }, (_, i) => `<rect x="${i * 34}" y="${560 - ((i * 37) % 60) - Math.round(Math.sin(i * 0.4) * 24)}" width="35" height="260" fill="#6a2c5e"/>`).join('')}
+        ${Array.from({ length: 18 }, (_, i) => `<rect x="${i * 58}" y="${640 - ((i * 53) % 70)}" width="56" height="200" fill="#3a1c3f"/>`).join('')}
+        <path d="M-10 18 Q 250 70 500 18 T 1010 18" stroke="#1b1124" stroke-width="5" fill="none"/>
+        <path d="M-10 32 Q 250 84 500 32 T 1010 32" stroke="#1b1124" stroke-width="5" fill="none"/>
+        <rect x="292" y="470" width="24" height="300" fill="#8f8696"/><rect x="250" y="462" width="108" height="16" fill="#7a4b2a"/>
+        <path d="M262 0 V 250 Q 304 300 346 250 V 0" stroke="#120c18" stroke-width="6" fill="none"/>
+        <path d="M272 0 V 238 Q 304 276 336 238 V 0" stroke="#2c2036" stroke-width="5" fill="none"/>
+        <rect x="700" y="420" width="130" height="70" rx="12" fill="#2563c9"/><rect x="712" y="406" width="106" height="18" rx="8" fill="#1d4fa3"/>
+        <rect x="690" y="490" width="150" height="300" fill="#b4532a"/><rect x="684" y="490" width="162" height="10" fill="#8f8a96"/>
+        <path d="M480 330 Q 420 520 140 790" stroke="#fff8eb" stroke-width="2" fill="none" opacity=".7"/>
+        <path d="M480 380 q -40 30 -70 20 t -70 30 t -70 10 t -60 40" stroke="#f3e9dc" stroke-width="3" fill="none"/>
+        ${[[410, 400, '#ff4d6d'], [340, 430, '#4cc9f0'], [270, 440, '#ffd23f'], [210, 480, '#06d6a0']].map(([x, y, c]) => `<path d="M${x} ${y} l -12 -10 v 20 z M${x} ${y} l 12 -10 v 20 z" fill="${c}"/>`).join('')}
+        <g transform="translate(480 300) rotate(-12)">
+          <path d="M0 -80 L -60 -16 L 0 0 Z" fill="#f94144"/><path d="M0 -80 L 60 -16 L 0 0 Z" fill="#fdf0d5"/>
+          <path d="M-60 -16 L 0 80 L 0 0 Z" fill="#fdf0d5"/><path d="M60 -16 L 0 80 L 0 0 Z" fill="#f94144"/>
+          <path d="M0 -80 L 60 -16 L 0 80 L -60 -16 Z" fill="none" stroke="#4a1e2c" stroke-width="4"/>
+          <path d="M0 -80 V 80 M -60 -16 Q 0 -50 60 -16" stroke="#8a5a3c" stroke-width="4" fill="none"/>
+        </g>
+      </svg>`,
+  },
 
   { tipo: 'jogos', slug: 'last-aula', tag: 'JOGO DE PLATAFORMA 2D', titulo: 'The Last Aula', chamada: ['Um dragão atrás', '*dos cristais mágicos!*'], cores: ['#f59e0b', '#a855f7'], selos: [['🐉', 'Pule e ataque'], ['💎', '3 cristais por fase'], ['🤖', 'Robôs e espinhos'], ['❤️', 'Uma vida só']], tela: 'jogo-last-aula', endereco: '/jogar/last-aula/index.html?fase=Tutorial' },
 

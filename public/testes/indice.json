@@ -1,7 +1,7 @@
 {
-  "geradoEm": "2026-12-17T14:34:13.536Z",
-  "total": 49,
-  "ok": 49,
+  "geradoEm": "2026-12-17T19:49:32.654Z",
+  "total": 50,
+  "ok": 50,
   "itens": [
     {
       "tipo": "4dev",
@@ -335,6 +335,15 @@
       "geradoEm": "2026-11-03T21:25:53.216Z",
       "prints": 6,
       "capa": "/testes/img/jogo-escape-the-police-01.jpg"
+    },
+    {
+      "tipo": "jogo",
+      "slug": "pipa-no-fio",
+      "nome": "Pipa no Fio",
+      "ok": true,
+      "geradoEm": "2026-12-17T19:49:30.603Z",
+      "prints": 15,
+      "capa": "/testes/img/jogo-pipa-no-fio-01.jpg"
     },
     {
       "tipo": "jogo",
