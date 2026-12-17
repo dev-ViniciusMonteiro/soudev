@@ -49,10 +49,21 @@ let aberto = null
 let verDescartadas = false
 const rascunho = {}
 let graficosAbertos = new Set(JSON.parse(localStorage.getItem('esteira-graficos') || '["etapas","prioridade"]'))
+// Os gráficos de custo abrem sozinhos na primeira vez que aparecem.
+if (!localStorage.getItem('esteira-graficos-custo')) {
+  graficosAbertos.add('custo-projeto').add('custo-dia')
+  localStorage.setItem('esteira-graficos-custo', '1')
+  localStorage.setItem('esteira-graficos', JSON.stringify([...graficosAbertos]))
+}
 
 const med = (c) => S.medicoes?.[c.id] || { agentes: {}, agentesMs: 0, esperaMs: 0, totalMs: 0, entregaMs: null, tiMs: null, execucoes: 0, falhas: 0, tokens: 0 }
 const msHoje = (a) => S.execucoes.filter((e) => (!a || e.agente === a) && mesmoDia(e.em)).reduce((s, e) => s + e.seg * 1000, 0)
 const ms = (v) => (v ? duracao(v) : '0 min')
+/** Custo equivalente na API (o plano não cobra por isso; é o que a trava do dia conta). */
+const usd = (v) => `US$ ${(v || 0).toFixed(2).replace('.', ',')}`
+const custoDe = (filtro) => S.execucoes.filter(filtro).reduce((s, e) => s + (e.custo || 0), 0)
+const custoCartao = (c) => custoDe((e) => e.cartaoId === c.id)
+const custoHoje = () => S.gastoHoje ?? custoDe((e) => mesmoDia(e.em))
 /** Complexidade medida no que foi feito: tamanho do código, correções e bugs. */
 function medida(c) {
   const m = c.medida
@@ -120,7 +131,8 @@ function pintarTopo() {
   if (pensar) partes.push(pensar === 'analista' ? 'Analista pesquisando' : `PO refinando ${pensar}`)
   if (fazer) partes.push(`Trabalhando em ${fazer}`)
   if (!partes.length) partes.push(S.config.agenda.ativa && S.config.agenda.proxima ? `Livre. Próxima busca: ${quando(S.config.agenda.proxima)}` : 'Livre. Busca automática desligada')
-  partes.push(S.limiteAtingido ? 'Limite de segurança do dia atingido' : `hoje: ${ms(msHoje())} de agentes trabalhando`)
+  partes.push(`hoje: ${ms(msHoje())} de agentes`)
+  partes.push(S.limiteAtingido ? `Trava do dia atingida: ${usd(custoHoje())} de ${usd(S.config.limites.porDia)}` : `custo ${usd(custoHoje())} de ${usd(S.config.limites.porDia)} da trava`)
   $('#estado').textContent = partes.join(' · ')
   trocar($('#acoes'),
     h('button', { className: 'forte', onclick: janelaIdeia }, 'Nova ideia'),
@@ -153,7 +165,7 @@ function cartaoDoQuadro(c) {
   return h('button', { className: `cartao borda-${c.etapa === 'no-ar' ? 'fim' : c.prioridade || 'media'}`, 'data-k': `c-${c.id}`, onclick: () => abrirCartao(c.id) },
     h('b', {}, c.story?.nome || c.titulo),
     ultimo && h('div', { className: 'agora' }, `${AGENTE[ultimo.quem] || ultimo.quem}: ${ultimo.texto.slice(0, 90)}`),
-    h('div', { className: 'pe' }, selos(c), h('span', { className: 'mini suave' }, [c.id, complexidadeDe(c) ? `${COMPLEX[complexidadeDe(c)].toLowerCase()}${medida(c) ? ' (medida)' : ''}` : '', c.pontos && c.etapa === 'ideia' ? `nota ${c.pontos}` : '', med(c).agentesMs ? `${duracao(med(c).agentesMs)} de agente` : ''].filter(Boolean).join(' · '))))
+    h('div', { className: 'pe' }, selos(c), h('span', { className: 'mini suave' }, [c.id, complexidadeDe(c) ? `${COMPLEX[complexidadeDe(c)].toLowerCase()}${medida(c) ? ' (medida)' : ''}` : '', c.pontos && c.etapa === 'ideia' ? `nota ${c.pontos}` : '', med(c).agentesMs ? `${duracao(med(c).agentesMs)} de agente` : '', custoCartao(c) ? usd(custoCartao(c)) : ''].filter(Boolean).join(' · '))))
 }
 
 function telaQuadro() {
@@ -228,18 +240,19 @@ function telaMetricas() {
       num('No ar pela esteira', String(noAr.length), `${noAr.filter((c) => c.publicacao?.em > semana).length} nos últimos 7 dias`),
       num('Tempo até publicar', tempo === null ? 'sem dados' : tempo < 1 ? `${Math.round(tempo * 60)} min` : `${tempo.toFixed(1).replace('.', ',')} h`, 'média, do início do código ao ar'),
       num('Trabalho de agente por projeto', agenteMedio === null ? 'sem dados' : duracao(agenteMedio), 'média dos que estão no ar'),
+      num('Custo por projeto', (() => { const l = noAr.map(custoCartao).filter(Boolean); return l.length ? usd(media(l)) : 'sem dados' })(), 'média dos que estão no ar'),
       num('Esperando você por projeto', esperaMedia === null ? 'sem dados' : ms(esperaMedia), 'média, somando todas as decisões'),
       num('Linhas alteradas por projeto', linhasMedias === null ? 'sem dados' : String(Math.round(linhasMedias)), 'média, sem contar testes'),
       num('Passou no primeiro teste', testados.length ? `${deUmaVez} de ${testados.length}` : 'sem dados'),
       num('Bugs pegos pelo validador', String(bugs), 'antes de ir ao ar')),
     h('section', { className: 'bloco rolagem' }, h('h2', {}, 'Por agente'),
-      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Agente'), ['Execuções', 'Falhas', 'Tokens novos', 'Do cache', 'Tempo médio', 'Tempo total'].map((t) => h('th', { className: 'n' }, t)))),
+      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Agente'), ['Execuções', 'Falhas', 'Tokens novos', 'Do cache', 'Tempo médio', 'Tempo total', 'Custo'].map((t) => h('th', { className: 'n' }, t)))),
         h('tbody', {}, ['analista', 'po', 'dev', 'validador'].map((a) => {
           const x = S.execucoes.filter((e) => e.agente === a)
           const soma = (k) => x.reduce((s, e) => s + (e[k] || 0), 0)
-          return h('tr', {}, h('td', {}, AGENTE[a]), [x.length, x.filter((e) => !e.ok).length, soma('tokens').toLocaleString('pt-BR'), soma('cache').toLocaleString('pt-BR'), x.length ? duracao((soma('seg') / x.length) * 1000) : '–', ms(soma('seg') * 1000)].map((v) => h('td', { className: 'n' }, String(v))))
+          return h('tr', {}, h('td', {}, AGENTE[a]), [x.length, x.filter((e) => !e.ok).length, soma('tokens').toLocaleString('pt-BR'), soma('cache').toLocaleString('pt-BR'), x.length ? duracao((soma('seg') / x.length) * 1000) : '–', ms(soma('seg') * 1000), usd(soma('custo'))].map((v) => h('td', { className: 'n' }, String(v))))
         }))),
-      h('p', { className: 'mini suave' }, 'A TI não aparece porque é código comum: build, testes e publicação não gastam tokens.')),
+      h('p', { className: 'mini suave' }, 'A TI não aparece porque é código comum: build, testes e publicação não gastam tokens. Custo é o equivalente na API que o Claude informa; no seu plano ele só consome a cota.')),
     graficos())
 }
 
@@ -420,6 +433,10 @@ function medicoesDoCartao(c) {
       item('Agentes trabalhando', ms(m.agentesMs), Object.entries(m.agentes).map(([a, v]) => `${AGENTE[a]} ${ms(v)}`).join(' · ')),
       item('Build, testes e publicação', m.tiMs === null ? 'sem medição' : ms(m.tiMs), m.tiMs === null ? 'rodou antes desta medição existir' : ''),
       item('Esperando você', ms(m.esperaMs), 'soma das decisões pedidas')),
+    h('h3', { className: 'mini suave' }, 'Custo'),
+    h('div', { className: 'grade' },
+      item('Custo total', usd(custoCartao(c)), 'equivalente na API; o plano não cobra à parte'),
+      ...['po', 'dev', 'validador'].map((a) => custoDe((e) => e.cartaoId === c.id && e.agente === a) > 0 && item(AGENTE[a], usd(custoDe((e) => e.cartaoId === c.id && e.agente === a)), `${S.execucoes.filter((e) => e.cartaoId === c.id && e.agente === a).length} execuções`))),
     h('h3', { className: 'mini suave' }, 'Complexidade'),
     h('div', { className: 'grade' },
       item('Estimada', c.complexidade ? COMPLEX[c.complexidade] : '–', c.complexidadeManual ? 'por você' : c.story ? 'pelo PO' : 'pela análise'),
@@ -527,7 +544,7 @@ function grafico(id, titulo, destaque, ...conteudo) {
 
 function graficos() {
   const ativos = S.cartoes.filter((c) => ATIVAS.includes(c.etapa))
-  const IDS = ['etapas', 'prioridade', 'dia', 'agente', 'projeto', 'complexidade', 'tempo']
+  const IDS = ['etapas', 'prioridade', 'custo-projeto', 'custo-dia', 'custo-agente', 'dia', 'agente', 'projeto', 'complexidade', 'tempo']
   const num = (v) => String(v)
 
   // 1. Cartões por etapa
@@ -585,6 +602,30 @@ function graficos() {
     dica: `${c.id} · ${c.story?.nome || c.titulo}\nMedida: ${COMPLEX[x.nivel].toLowerCase()} (${x.pontos} pontos)\nEstimada: ${c.complexidade ? COMPLEX[c.complexidade].toLowerCase() : '–'}\n${x.arquivos} arquivos, +${x.mais} −${x.menos} linhas\n${x.linhasTeste} linhas de teste\n${x.correcoes} correções, ${x.bugs} bugs bloqueantes`,
   }))
 
+  // Custo: o que mais custou
+  const caros = S.cartoes.map((c) => ({ c, v: custoCartao(c) })).filter((x) => x.v > 0)
+    .map(({ c, v }) => ({ rotulo: `${c.id} · ${c.story?.nome || c.titulo}`, v, abrir: () => abrirCartao(c.id),
+      dica: `${c.id} · ${NOME_ETAPA[c.etapa]}: ${usd(v)}${['po', 'dev', 'validador'].map((a) => [a, custoDe((e) => e.cartaoId === c.id && e.agente === a)]).filter(([, x]) => x > 0).map(([a, x]) => `\n${AGENTE[a]}: ${usd(x)}`).join('')}` }))
+  const buscas = custoDe((e) => !e.cartaoId)
+  if (buscas > 0) caros.push({ rotulo: 'Busca de ideias (analista)', v: buscas, dica: `Analista procurando ideias: ${usd(buscas)} em ${S.execucoes.filter((e) => !e.cartaoId).length} buscas` })
+  caros.sort((a, b) => b.v - a.v)
+  const topoCaros = caros.slice(0, 8)
+  const custoTotal = caros.reduce((s, x) => s + x.v, 0)
+  const custoDias = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - 13 + i)
+    const ex = S.execucoes.filter((x) => mesmoDia(x.em, d))
+    return { d, v: ex.reduce((s, x) => s + (x.custo || 0), 0), porAg: ['analista', 'po', 'dev', 'validador'].map((a) => [a, ex.filter((e) => e.agente === a).reduce((s, e) => s + (e.custo || 0), 0)]).filter(([, v]) => v > 0) }
+  })
+  const trava = S.config.limites.porDia
+  const maxCustoDia = Math.max(trava, ...custoDias.map((x) => x.v))
+  const dicaCusto = (x) => `${x.d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}: ${usd(x.v)} de ${usd(trava)} da trava${x.porAg.map(([a, v]) => `\n${AGENTE[a]}: ${usd(v)}`).join('')}`
+  const custoAgentes = ['analista', 'po', 'dev', 'validador'].map((a) => {
+    const ex = S.execucoes.filter((e) => e.agente === a)
+    const v = ex.reduce((s, e) => s + (e.custo || 0), 0)
+    return { rotulo: AGENTE[a], v, dica: `${AGENTE[a]}: ${usd(v)} em ${ex.length} execuções, ${ex.length ? usd(v / ex.length) : '–'} cada em média` }
+  }).sort((a, b) => b.v - a.v)
+
   // 6. Tempo médio em cada etapa
   const SUA_VEZ = ['refinado', 'publicacao']
   const tempos = ATIVAS.map((etapa) => {
@@ -607,6 +648,17 @@ function graficos() {
       grafico('etapas', 'Cartões por etapa', `${ativos.length} em andamento`, barrasH(porEtapa, num, 'Cartões por etapa')),
       grafico('prioridade', 'Prioridade e complexidade', `${abertos.filter((c) => c.prioridade === 'alta').length} de prioridade alta`, mapa,
         h('p', { className: 'mini suave' }, `Cartões ainda não publicados. Usa a complexidade medida quando já existe código; antes disso, a estimada. O ideal é atacar primeiro o canto de cima à esquerda: prioridade alta e simples.${semComplex ? ` ${semComplex} sem complexidade definida.` : ''}`)),
+      grafico('custo-projeto', 'O que mais custou', topoCaros.length ? `${topoCaros[0].rotulo.split(' · ')[0]}: ${usd(topoCaros[0].v)}` : 'sem dados',
+        topoCaros.length ? barrasH(topoCaros, usd, 'O que mais custou') : h('p', { className: 'mini suave' }, 'Nenhum custo registrado ainda.'),
+        h('p', { className: 'mini suave' }, `Total desde o começo: ${usd(custoTotal)}. Equivalente na API informado pelo Claude; no seu plano só consome a cota. Passe o mouse para ver por agente; clique para abrir.`)),
+      grafico('custo-dia', 'Custo por dia', `hoje ${usd(custoDias.at(-1).v)} de ${usd(trava)}`,
+        h('div', { className: 'barras trava', role: 'img', 'aria-label': `Custo por dia nos últimos 14 dias. ${custoDias.map((x) => dicaCusto(x).replace(/\n/g, ', ')).join('; ')}` },
+          h('div', { className: 'linha-trava', estilo: { bottom: `${(trava / maxCustoDia) * 100}%` }, 'data-dica': `Trava do dia: ${usd(trava)}` }, h('span', { className: 'mini' }, `trava ${usd(trava)}`)),
+          custoDias.map((x) => h('div', { className: 'col', tabIndex: 0, 'data-dica': dicaCusto(x) }, x.v > 0 && h('i', { className: x.v >= trava ? 'estourou' : '', estilo: { height: `${Math.max((x.v / maxCustoDia) * 100, 2)}%` } })))),
+        h('div', { className: 'datas', 'aria-hidden': 'true' }, custoDias.map((x, i) => h('span', {}, i % 2 ? '' : String(x.d.getDate())))),
+        h('p', { className: 'mini suave' }, 'A linha é a trava de segurança do dia: ao passar dela, a esteira para de começar trabalho novo até o dia seguinte. Barras escuras passaram da trava.')),
+      grafico('custo-agente', 'Custo por agente', custoAgentes[0]?.v ? `maior: ${custoAgentes[0].rotulo}` : 'sem dados', barrasH(custoAgentes, usd, 'Custo por agente'),
+        h('p', { className: 'mini suave' }, 'Desde o começo da esteira. Passe o mouse para ver a média por execução.')),
       grafico('dia', 'Tempo de agentes por dia', `hoje ${ms(dias.at(-1).v)}`,
         h('div', { className: 'barras', role: 'img', 'aria-label': `Tempo de agentes por dia nos últimos 14 dias. ${dias.map((x) => dicaDia(x).replace(/\n/g, ', ')).join('; ')}` },
           dias.map((x) => h('div', { className: 'col', tabIndex: 0, 'data-dica': dicaDia(x) }, x.v > 0 && h('i', { estilo: { height: `${Math.max((x.v / maxDia) * 100, 2)}%` } })))),
