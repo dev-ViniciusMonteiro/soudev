@@ -8,7 +8,7 @@
 // As telas e o HTML intermediário ficam em .banners/ (fora do git).
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
@@ -50,7 +50,22 @@ async function abrirChrome(largura, altura) {
   return {
     cdp,
     foto: async () => Buffer.from((await cdp('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'),
-    fechar: () => (ws.close(), proc.kill()),
+    // No Windows, matar o processo inicial deixa o Chrome vivo: pede para ele mesmo fechar e apaga o perfil.
+    fechar: async () => {
+      const fechou = new Promise((r) => (ws.onclose = r));
+      ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' }));
+      await Promise.race([fechou, esperar(5000)]);
+      proc.kill();
+      // O Chrome leva um instante para soltar os arquivos do perfil.
+      for (let i = 0; i < 20; i++) {
+        try {
+          rmSync(join(CACHE, `perfil-${porta}`), { recursive: true, force: true });
+          break;
+        } catch {
+          await esperar(250);
+        }
+      }
+    },
   };
 }
 
@@ -75,7 +90,7 @@ async function capturar(base, so = []) {
     writeFileSync(join(TELAS, `${b.tela}.png`), await c.foto());
     console.log('tela', b.tela);
   }
-  c.fechar();
+  await c.fechar();
 }
 
 /* ---------- Banner ---------- */
@@ -176,7 +191,7 @@ async function gerar(lista) {
     const info = await sharp(await c.foto()).webp({ quality: 84 }).toFile(join(destino, `${b.slug}.webp`));
     console.log(`banner ${b.tipo}/${b.slug} (${Math.round(info.size / 1024)} KB)`);
   }
-  c.fechar();
+  await c.fechar();
 }
 
 const args = process.argv.slice(2);

@@ -25,9 +25,10 @@ git(BASE, 'clone', '-q', '--bare', '--branch', 'main', REAL, REMOTO)
 git(BASE, 'clone', '-q', REMOTO, REPO)
 git(REPO, 'config', 'user.name', 'Teste')
 git(REPO, 'config', 'user.email', 'teste@exemplo.com')
-// Leva junto a configuração de testes ainda não commitada.
-fs.copyFileSync(path.join(REAL, 'playwright.config.js'), path.join(REPO, 'playwright.config.js'))
-if (git(REPO, 'status', '--porcelain')) git(REPO, 'commit', '-qam', 'config de teste')
+// Leva junto o que você mudou nestes arquivos e ainda não commitou.
+for (const f of ['playwright.config.js', 'scripts/banners/gerar.mjs']) fs.copyFileSync(path.join(REAL, f), path.join(REPO, f))
+git(REPO, 'add', '-A')
+if (git(REPO, 'diff', '--cached', '--name-only')) git(REPO, 'commit', '-qm', 'mudanças locais')
 git(REPO, 'push', '-q', 'origin', 'main')
 
 /* Vercel falsa: publica o que chega na main do remoto. */
@@ -46,7 +47,7 @@ const vercel = http.createServer(async (req, res) => {
     no = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', '3191'], { cwd: path.join(DADOS, 'trabalho'), stdio: 'ignore' })
     await espera(5000)
   }
-  http.get({ port: 3191, path: req.url, headers: req.headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res) }).on('error', () => fim(502, ''))
+  http.get({ port: 3191, path: req.url, headers: req.headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res) }).on('error', () => (res.headersSent ? res.destroy() : fim(502, '')))
 }).listen(5051)
 
 const servidor = spawn(process.execPath, [path.join(REAL, 'esteira/servidor.mjs')], {
