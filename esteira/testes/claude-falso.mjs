@@ -27,7 +27,7 @@ const ROTEIRO = [
   })],
   ['Você é o PO', 'po', () => ({
     veredito: 'fazer', justificativa: 'Vale a pena.', ganho: 'Tráfego.', nome: 'Dobro Teste', slug: 'dobro-teste', tipo: 'ferramenta', historia: 'Como pessoa, quero dobrar um número.',
-    criterios: ['Mostra o dobro'], foraDoEscopo: [], risco: 'baixo', motivoRisco: 'Só no navegador.', estrategia: 'unico', motivoEstrategia: 'Pequeno.',
+    criterios: ['Mostra o dobro'], foraDoEscopo: [], risco: 'baixo', motivoRisco: 'Só no navegador.', complexidade: 'baixa', prioridade: 'media', motivoPrioridade: 'Pode esperar.', estrategia: 'unico', motivoEstrategia: 'Pequeno.',
     tarefas: [{ id: 'T1', titulo: 'Tela', descricao: 'd', arquivos: [COMP], grupo: 0 }],
     cenarios: [{ id: 'C1', titulo: 'Dobra 21', passos: ['digita 21'], esperado: '42' }, { id: 'C2', titulo: 'Celular', passos: ['tela pequena'], esperado: 'cabe' }],
     perguntas: ['Qual a cor?'],

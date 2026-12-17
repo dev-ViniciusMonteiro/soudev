@@ -94,6 +94,30 @@ export const gastoHoje = () => estado.execucoes.filter((x) => hoje(new Date(x.em
 
 export const cartao = (id) => estado.cartoes.find((c) => c.id === id)
 
+/* ---------- Prioridade e complexidade ---------- */
+
+export const PRIORIDADES = ['alta', 'media', 'baixa']
+export const COMPLEXIDADES = ['baixa', 'media', 'alta']
+const PESO = { alta: 3, media: 2, baixa: 1 }
+
+/** Complexidade estimada pelo tamanho da story ou, antes dela, pela facilidade que o analista deu. */
+function estimarComplexidade(c) {
+  const s = c.story
+  if (s?.complexidade) return s.complexidade
+  if (s) return s.tarefas.length >= 4 || s.risco === 'alto' ? 'alta' : s.tarefas.length <= 2 && s.risco === 'baixo' ? 'baixa' : 'media'
+  const f = c.analise?.notas?.facilidade
+  return f ? (f >= 4 ? 'baixa' : f === 3 ? 'media' : 'alta') : null
+}
+
+/** Preenche o que falta. O que você escolheu no painel nunca é trocado pelos agentes. */
+export function classificar(c) {
+  if (!c.prioridadeManual) c.prioridade = c.story?.prioridade || c.prioridade || (c.pontos == null ? 'media' : c.pontos >= 75 ? 'alta' : c.pontos >= 60 ? 'media' : 'baixa')
+  if (!c.complexidadeManual) c.complexidade = estimarComplexidade(c) || c.complexidade || null
+}
+
+/** Ordem da fila: o que você mandou iniciar, depois prioridade, depois o mais antigo. */
+export const ordemFila = (a, b) => (b.furarFila ? 1 : 0) - (a.furarFila ? 1 : 0) || (PESO[b.prioridade] || 2) - (PESO[a.prioridade] || 2) || a.criadoEm - b.criadoEm
+
 export function novoCartao(dados) {
   const c = {
     id: `H-${String(++estado.seq).padStart(3, '0')}`,
@@ -103,6 +127,7 @@ export function novoCartao(dados) {
     publicacao: null, criadoEm: Date.now(), historico: [],
     ...dados,
   }
+  classificar(c)
   estado.cartoes.push(c)
   mover(c, c.etapa, 'Criado')
   return c
@@ -124,4 +149,7 @@ export function pedir(c, tipo, titulo, texto, opcoes, extra = {}) {
 }
 
 // Nada fica "rodando" depois de o servidor cair: o cartão volta para a fila na mesma etapa.
-for (const c of estado.cartoes) c.rodando = null
+for (const c of estado.cartoes) {
+  c.rodando = null
+  classificar(c)
+}

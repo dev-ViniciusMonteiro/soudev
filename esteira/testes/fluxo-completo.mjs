@@ -52,7 +52,7 @@ const vercel = http.createServer(async (req, res) => {
 
 const servidor = spawn(process.execPath, [path.join(REAL, 'esteira/servidor.mjs')], {
   stdio: ['ignore', 'inherit', 'inherit'],
-  env: { ...process.env, ESTEIRA_DIR: DADOS, ESTEIRA_REPO: REPO, ESTEIRA_SITE: 'http://localhost:5051', ESTEIRA_PORTA: '4778', ESTEIRA_CLAUDE: `${process.execPath}|${path.join(REAL, 'esteira/testes/claude-falso.mjs')}` },
+  env: { ...process.env, ESTEIRA_DIR: DADOS, ESTEIRA_REPO: REPO, ESTEIRA_SITE: 'http://localhost:5051', ESTEIRA_PORTA: '4778', ESTEIRA_PORTA_TESTE: '3192', ESTEIRA_CLAUDE: `${process.execPath}|${path.join(REAL, 'esteira/testes/claude-falso.mjs')}` },
 })
 
 const estado = () => JSON.parse(fs.readFileSync(path.join(DADOS, 'estado.json'), 'utf8'))

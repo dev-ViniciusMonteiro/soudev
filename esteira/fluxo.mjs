@@ -1,6 +1,6 @@
 // O fluxo dos cartões: ideia → refinamento → refinado → pronto → desenvolvimento → teste → validação → publicação → no ar.
 // Duas filas: "pensar" (analista e PO) e "fazer" (dev, QA, validação e publicação), com um cartão por vez em cada.
-import { REPO, SITE, TRABALHO, VAZIO, cartao, estado, gastoHoje, mover, novoCartao, pedir, registrar, salvar } from './banco.mjs'
+import { REPO, SITE, TRABALHO, VAZIO, cartao, classificar, estado, ordemFila, gastoHoje, mover, novoCartao, pedir, registrar, salvar } from './banco.mjs'
 import * as A from './agentes.mjs'
 import { pararAgentes, rodarAgente } from './claude.mjs'
 import * as ti from './ti.mjs'
@@ -80,6 +80,7 @@ async function refinar(c, repetir = true) {
   registrar('po', 'Avaliando a ideia e escrevendo a story', c.id)
   const r = await agente(c, { agente: 'po', cwd: REPO, ferramentas: LER, negadas: SEM_SEGREDO, esquema: A.esquemaPO, prompt: A.promptPO(c) })
   c.story = r.dados
+  classificar(c)
   if (repetir && c.story.veredito === 'fazer' && c.story.tipo !== 'melhoria' && (await fetch(SITE + A.rotaDe(c)).catch(() => null))?.ok) {
     c.recados.push(`O slug "${c.story.slug}" já existe no site: use outro ou mude para melhoria.`)
     return refinar(c, false)
@@ -472,7 +473,7 @@ export function girar() {
     if (c.etapa === 'ideia') mover(c, 'refinamento', 'Chegou a hora agendada')
     else salvar()
   }
-  const livres = (etapa) => estado.cartoes.filter((c) => c.etapa === etapa && !c.rodando && !c.bloqueio && !c.pausadoPorVoce && !c.agendadoPara).sort((a, b) => (b.furarFila ? 1 : 0) - (a.furarFila ? 1 : 0))
+  const livres = (etapa) => estado.cartoes.filter((c) => c.etapa === etapa && !c.rodando && !c.bloqueio && !c.pausadoPorVoce && !c.agendadoPara).sort(ordemFila)
 
   if (!filas.pensar) {
     const a = config.agenda

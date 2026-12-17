@@ -21,6 +21,9 @@ export function pararAgentes(cartaoId = null) {
   for (const [pid, v] of vivos) if (!cartaoId || v.cartaoId === cartaoId) { v.parado = true; matar(pid) }
 }
 
+/** Quem está rodando agora, para o painel mostrar a equipe. */
+export const emExecucao = () => [...vivos.values()].map((v) => ({ agente: v.agente, cartaoId: v.cartao, inicio: v.inicio }))
+
 const ACAO = { Read: 'lendo', Edit: 'editando', Write: 'criando', Glob: 'procurando', Grep: 'procurando', WebSearch: 'pesquisando', WebFetch: 'abrindo' }
 
 /** Roda um agente e devolve { ok, dados, sessao, motivo }. motivo: 'parado' | 'limite' | 'erro'. */
@@ -43,8 +46,9 @@ export function rodarAgente({ agente, prompt, cwd, ferramentas, liberadas = [], 
   return new Promise((resolve) => {
     const inicio = Date.now()
     const p = spawn(BIN[0], args, { cwd, env, windowsHide: true })
-    const info = { cartaoId: cartao?.id || agente, parado: false }
+    const info = { cartaoId: cartao?.id || agente, parado: false, agente, inicio, cartao: cartao?.id || null }
     if (p.pid) vivos.set(p.pid, info)
+    salvar()
     let resto = '', erros = '', fim = null, ultimo = ''
     const relogio = setTimeout(() => { erros += ' Passou do tempo máximo.'; matar(p.pid) }, TEMPO_MAX)
     p.stdout.setEncoding('utf8')

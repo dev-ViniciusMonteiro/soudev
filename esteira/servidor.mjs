@@ -4,10 +4,10 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
-import { DIR, EVIDENCIAS, SITE, aoMudar, atividade, cartao, estado, gastoHoje, novoCartao, registrar, salvar } from './banco.mjs'
+import { COMPLEXIDADES, DIR, EVIDENCIAS, PRIORIDADES, SITE, aoMudar, atividade, cartao, estado, gastoHoje, novoCartao, registrar, salvar } from './banco.mjs'
 import { buscarIdeias, dentroDaJanela, descartar, girar, iniciar, ocupacao, parar, pararBusca, pausarTudo, proximaBusca, responder } from './fluxo.mjs'
 import { TIPOS } from './agentes.mjs'
-import { pararAgentes } from './claude.mjs'
+import { emExecucao, pararAgentes } from './claude.mjs'
 import { pararProcessos } from './ti.mjs'
 
 const PORTA = Number(process.env.ESTEIRA_PORTA || 4777)
@@ -21,6 +21,7 @@ const retrato = () => ({
   execucoes: estado.execucoes.slice(-1500),
   config: estado.config,
   filas: ocupacao(),
+  agentes: emExecucao(),
   gastoHoje: gastoHoje(),
   naJanela: dentroDaJanela(estado.config.janela),
   site: SITE,
@@ -122,6 +123,20 @@ const COMANDOS = {
     const q = d.quando ? new Date(d.quando).getTime() : null
     if (q !== null && !(q > Date.now())) throw new Error('Escolha um horário no futuro.')
     c.agendadoPara = q
+    salvar()
+    girar()
+  },
+  classificar: (d) => {
+    const c = achar(d.id)
+    if (d.prioridade !== undefined) {
+      if (!PRIORIDADES.includes(d.prioridade)) throw new Error('Prioridade inválida.')
+      Object.assign(c, { prioridade: d.prioridade, prioridadeManual: true })
+      registrar('esteira', `Você mudou a prioridade para ${d.prioridade === 'media' ? 'média' : d.prioridade}`, c.id)
+    }
+    if (d.complexidade !== undefined) {
+      if (!COMPLEXIDADES.includes(d.complexidade)) throw new Error('Complexidade inválida.')
+      Object.assign(c, { complexidade: d.complexidade, complexidadeManual: true })
+    }
     salvar()
     girar()
   },

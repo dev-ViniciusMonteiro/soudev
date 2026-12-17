@@ -79,6 +79,46 @@
   .fotos figure { margin: 0; } .fotos img { width: 100%; border: 1px solid var(--linha); border-radius: 8px; display: block; }
   .fotos figcaption { font-size: 13px; margin-top: 4px; }
   .log { list-style: none; padding: 0; } .log li { display: grid; grid-template-columns: 62px 86px 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--linha); font-size: 14px; } .log span { overflow-wrap: anywhere; }
+  /* Prioridade: borda colorida + texto no selo (nunca só a cor). */
+  .cartao { border-left-width: 4px; }
+  .borda-alta { border-left-color: var(--atencao); } .borda-media { border-left-color: var(--barra); } .borda-baixa { border-left-color: var(--linha); } .borda-fim { border-left-color: var(--bom); }
+  .selo.prio-alta { background: var(--atencao-fundo); color: var(--atencao); }
+  .selo.prio-baixa { background: none; border: 1px solid var(--linha); color: var(--suave); padding: 1px 7px; }
+  .segmentos { display: inline-flex; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+  .segmentos button { border: 0; border-radius: 0; padding: 6px 12px; border-right: 1px solid var(--linha); }
+  .segmentos button:last-child { border-right: 0; }
+  .segmentos button[aria-checked=true] { background: var(--azul); color: var(--sobre-azul); font-weight: 600; }
+  /* Equipe */
+  .faixa { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .pessoa { text-align: left; display: grid; gap: 2px; padding: 8px 12px; border-left: 4px solid var(--linha); }
+  .pessoa span { font-size: 13px; color: var(--suave); overflow-wrap: anywhere; }
+  .pessoa.ocupado { border-left-color: var(--bom); } .pessoa.preso { border-left-color: var(--atencao); }
+  .equipe { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); align-items: start; }
+  .fila { padding-left: 0; list-style: none; display: grid; gap: 6px; } .fila li button.texto { padding: 0 6px 0 0; text-align: left; }
+  .fila li span { display: block; }
+  /* Gráficos */
+  .g-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; align-items: start; }
+  .grafico { margin: 0; padding: 0; }
+  .grafico summary { cursor: pointer; list-style: none; display: flex; gap: 10px; justify-content: space-between; align-items: baseline; padding: 14px 18px; }
+  .grafico summary::-webkit-details-marker { display: none; }
+  .grafico summary::before { content: "▸"; color: var(--suave); transition: transform .15s; }
+  .grafico[open] summary::before { transform: rotate(90deg); }
+  .g-tit { font-weight: 600; flex: 1; } .g-dest { color: var(--suave); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+  .g-corpo { padding: 0 18px 16px; display: grid; gap: 10px; }
+  .hbar { display: grid; gap: 6px; }
+  .hb { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; padding: 2px 4px; border-radius: 6px; }
+  .hb:hover { background: var(--azul-fraco); } .hb.clica { cursor: pointer; }
+  .hb-r { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hb-t { height: 12px; display: block; } .hb-t i { display: block; height: 100%; background: var(--barra); border-radius: 0 4px 4px 0; }
+  .hb-v { font-variant-numeric: tabular-nums; color: var(--suave); min-width: 54px; text-align: right; }
+  .mapa { display: grid; gap: 4px; }
+  .mapa-l { display: grid; grid-template-columns: 120px repeat(3, 1fr); gap: 4px; align-items: center; }
+  .mapa-l > span:first-child { text-align: right; padding-right: 6px; }
+  .mapa-l [role=columnheader] { text-align: center; }
+  .mapa-c { display: grid; place-items: center; height: 46px; border-radius: 6px; background: var(--raia); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mapa-c.forte { color: var(--sobre-azul); }
+  #dica { position: fixed; display: none; pointer-events: none; z-index: 10; max-width: 320px; white-space: pre-line; background: var(--texto); color: var(--fundo); font-size: 13px; padding: 7px 10px; border-radius: 8px; }
+  @media (max-width: 600px) { .g-grade { grid-template-columns: 1fr; } .mapa-l { grid-template-columns: 84px repeat(3, 1fr); } }
   #aviso { position: fixed; inset: auto auto 18px 50%; margin: 0; border: 0; transform: translateX(-50%); background: var(--texto); color: var(--fundo); padding: 10px 16px; border-radius: 10px; max-width: calc(100vw - 30px); z-index: 9; }
   @media (max-width: 600px) { main { padding: 14px 12px 30px; } .topo { padding: 10px 12px 0; } .quadro { grid-auto-columns: 82vw; } }
 </style>

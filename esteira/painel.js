@@ -25,8 +25,22 @@ const RAIAS = [
 ]
 const NOME_ETAPA = { ...Object.fromEntries(RAIAS.map((r) => [r[0], r[1]])), teste: 'Em teste (QA)', validacao: 'Em teste (validador)', descartada: 'Descartada' }
 const AGENTE = { analista: 'Analista', po: 'PO', dev: 'Dev e QA', qa: 'QA', validador: 'Validador', ti: 'TI', esteira: 'Esteira' }
-const ABAS = [['quadro', 'Quadro'], ['pendencias', 'Pendências'], ['metricas', 'Métricas'], ['ajustes', 'Agenda e ajustes'], ['atividade', 'Atividade']]
+const ABAS = [['quadro', 'Quadro'], ['equipe', 'Equipe'], ['pendencias', 'Pendências'], ['metricas', 'Métricas'], ['ajustes', 'Agenda e ajustes'], ['atividade', 'Atividade']]
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const PRIO = { alta: 'Alta', media: 'Média', baixa: 'Baixa' }
+const COMPLEX = { baixa: 'Simples', media: 'Média', alta: 'Complexa' }
+const PESO = { alta: 3, media: 2, baixa: 1 }
+// Mesma ordem que o servidor usa para escolher o próximo cartão.
+const ordemFila = (a, b) => (b.furarFila ? 1 : 0) - (a.furarFila ? 1 : 0) || (PESO[b.prioridade] || 2) - (PESO[a.prioridade] || 2) || a.criadoEm - b.criadoEm
+const ATIVAS = ['refinamento', 'refinado', 'pronto', 'desenvolvimento', 'teste', 'validacao', 'publicacao']
+const mesmoDia = (a, b = Date.now()) => new Date(a).toDateString() === new Date(b).toDateString()
+function duracao(ms) {
+  const m = ms / 60e3
+  if (m < 1) return 'menos de 1 min'
+  if (m < 60) return `${Math.round(m)} min`
+  if (m < 48 * 60) return `${(m / 60).toFixed(1).replace('.', ',')} h`
+  return `${Math.round(m / 1440)} dias`
+}
 
 let S = null
 let log = []
@@ -34,6 +48,7 @@ let aba = 'quadro'
 let aberto = null
 let verDescartadas = false
 const rascunho = {}
+let graficosAbertos = new Set(JSON.parse(localStorage.getItem('esteira-graficos') || '["etapas","prioridade"]'))
 
 const dinheiro = (v) => `US$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -110,6 +125,7 @@ function pintarTopo() {
 
 function selos(c) {
   const r = []
+  if (c.prioridade && !['no-ar', 'descartada'].includes(c.etapa)) r.push(h('span', { className: `selo prio-${c.prioridade}` }, `Prioridade ${PRIO[c.prioridade].toLowerCase()}`))
   if (c.bloqueio) r.push(h('span', { className: 'selo atencao' }, 'Precisa de você'))
   if (c.rodando) r.push(h('span', { className: 'selo' }, 'Trabalhando'))
   if (c.pausadoPorVoce) r.push(h('span', { className: 'selo' }, 'Parado'))
@@ -122,24 +138,26 @@ function selos(c) {
 
 function cartaoDoQuadro(c) {
   const ultimo = c.rodando ? log.findLast((l) => l.cartaoId === c.id) : null
-  return h('button', { className: 'cartao', 'data-k': `c-${c.id}`, onclick: () => abrirCartao(c.id) },
+  return h('button', { className: `cartao borda-${c.etapa === 'no-ar' ? 'fim' : c.prioridade || 'media'}`, 'data-k': `c-${c.id}`, onclick: () => abrirCartao(c.id) },
     h('b', {}, c.story?.nome || c.titulo),
     ultimo && h('div', { className: 'agora' }, `${AGENTE[ultimo.quem] || ultimo.quem}: ${ultimo.texto.slice(0, 90)}`),
-    h('div', { className: 'pe' }, selos(c), h('span', { className: 'mini suave' }, [c.id, c.pontos && c.etapa === 'ideia' ? `nota ${c.pontos}` : '', c.custo ? dinheiro(c.custo) : ''].filter(Boolean).join(' · '))))
+    h('div', { className: 'pe' }, selos(c), h('span', { className: 'mini suave' }, [c.id, c.complexidade ? COMPLEX[c.complexidade].toLowerCase() : '', c.pontos && c.etapa === 'ideia' ? `nota ${c.pontos}` : '', c.custo ? dinheiro(c.custo) : ''].filter(Boolean).join(' · '))))
 }
 
 function telaQuadro() {
   const fora = S.cartoes.filter((c) => c.etapa === 'descartada')
   return [
+    faixaEquipe(),
     h('div', { className: 'quadro' }, RAIAS.map(([id, nome, etapas]) => {
       const cs = S.cartoes.filter((c) => etapas.includes(c.etapa))
-      if (id === 'ideia') cs.sort((a, b) => (b.pontos ?? 101) - (a.pontos ?? 101))
       if (id === 'no-ar') cs.reverse()
+      else cs.sort((a, b) => ordemFila(a, b) || (b.pontos ?? 101) - (a.pontos ?? 101))
       return h('section', { className: 'raia', 'aria-label': nome }, h('h2', {}, nome, h('span', { className: 'suave' }, String(cs.length))), cs.map(cartaoDoQuadro),
         id === 'ideia' && !cs.length && h('p', { className: 'mini suave' }, 'Escreva uma ideia ou peça para o analista buscar.'))
     })),
     fora.length > 0 && h('div', {}, h('button', { className: 'texto', onclick: () => { verDescartadas = !verDescartadas; pintar() } }, `${verDescartadas ? 'Esconder' : 'Ver'} descartadas (${fora.length})`),
       verDescartadas && h('div', { className: 'grade' }, fora.map(cartaoDoQuadro))),
+    graficos(),
   ]
 }
 
@@ -191,14 +209,6 @@ function telaMetricas() {
   const semana = Date.now() - 7 * 864e5
   const num = (rotulo, valor, nota) => h('div', { className: 'bloco numero' }, h('span', { className: 'suave' }, rotulo), h('strong', {}, valor), nota && h('span', { className: 'mini suave' }, nota))
 
-  const dias = Array.from({ length: 14 }, (_, i) => {
-    const d = new Date()
-    d.setDate(d.getDate() - 13 + i)
-    return { d, v: S.execucoes.filter((x) => new Date(x.em).toDateString() === d.toDateString()).reduce((s, x) => s + x.custo, 0) }
-  })
-  const max = Math.max(...dias.map((x) => x.v), 0.01)
-  const rotulo = (x) => `${x.d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}: ${dinheiro(x.v)}`
-
   return h('div', {},
     h('div', { className: 'grade' },
       num('No ar pela esteira', String(noAr.length), `${noAr.filter((c) => c.publicacao?.em > semana).length} nos últimos 7 dias`),
@@ -206,10 +216,6 @@ function telaMetricas() {
       num('Custo por projeto', custo === null ? 'sem dados' : dinheiro(custo), 'média dos que estão no ar'),
       num('Passou no primeiro teste', testados.length ? `${deUmaVez} de ${testados.length}` : 'sem dados'),
       num('Bugs pegos pelo validador', String(bugs), 'antes de ir ao ar')),
-    h('section', { className: 'bloco' }, h('h2', {}, 'Gasto por dia'),
-      h('p', { className: 'mini suave' }, `Últimos 14 dias, maior valor ${dinheiro(max === 0.01 ? 0 : max)}. É o preço equivalente na API: na assinatura, isso consome a sua cota, não vira cobrança.`),
-      h('div', { className: 'barras', role: 'img', 'aria-label': `Gasto por dia. ${dias.map(rotulo).join('; ')}` }, dias.map((x) => h('div', { className: 'col', title: rotulo(x) }, h('i', { estilo: { height: `${(x.v / max) * 100}%` } })))),
-      h('div', { className: 'datas', 'aria-hidden': 'true' }, dias.map((x, i) => h('span', {}, i % 2 ? '' : String(x.d.getDate()))))),
     h('section', { className: 'bloco rolagem' }, h('h2', {}, 'Por agente'),
       h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Agente'), ['Execuções', 'Falhas', 'Tokens novos', 'Do cache', 'Tempo médio', 'Gasto'].map((t) => h('th', { className: 'n' }, t)))),
         h('tbody', {}, ['analista', 'po', 'dev', 'validador'].map((a) => {
@@ -217,7 +223,8 @@ function telaMetricas() {
           const soma = (k) => x.reduce((s, e) => s + (e[k] || 0), 0)
           return h('tr', {}, h('td', {}, AGENTE[a]), [x.length, x.filter((e) => !e.ok).length, soma('tokens').toLocaleString('pt-BR'), soma('cache').toLocaleString('pt-BR'), x.length ? `${Math.round(soma('seg') / x.length)} s` : '0 s', dinheiro(soma('custo'))].map((v) => h('td', { className: 'n' }, String(v))))
         }))),
-      h('p', { className: 'mini suave' }, 'A TI não aparece porque é código comum: build, testes e publicação não gastam tokens.')))
+      h('p', { className: 'mini suave' }, 'A TI não aparece porque é código comum: build, testes e publicação não gastam tokens.')),
+    graficos())
 }
 
 /* ---------- Agenda e ajustes ---------- */
@@ -338,6 +345,7 @@ function pintarCartao() {
         c.publicacao && linkSeguro(c.publicacao.url) && h('a', { href: c.publicacao.url, target: '_blank', rel: 'noreferrer noopener' }, 'Abrir no site'),
         c.etapa === 'descartada' && !c.publicacao && h('button', { onclick: () => mandar('recuperar', { id: c.id }, 'Voltou para Ideias') }, 'Trazer de volta')),
       p && h('div', { className: 'bloco', estilo: { margin: 0 } }, blocoPendencia(p, true)),
+      !['no-ar', 'descartada'].includes(c.etapa) && classificacao(c),
       c.resumo && h('p', { className: 'pre' }, c.resumo),
       podeAgendar && secao('Agendar', h('div', { className: 'linha' },
         h('div', {}, campo(`a-${c.id}`, 'input', { type: 'datetime-local', 'aria-label': 'Data e hora para começar' })),
@@ -367,9 +375,222 @@ function abrirCartao(id) {
   pintarCartao()
 }
 
+function classificacao(c) {
+  const grupo = (campoNome, titulo, valores, atual, manual) => h('div', { className: 'pilha', estilo: { gap: '4px' } },
+    h('span', { className: 'mini' }, h('b', {}, titulo), ' ', h('span', { className: 'suave' }, manual ? '(escolhida por você)' : c.story ? '(sugerida pelo PO)' : '(estimada pela análise)')),
+    h('div', { className: 'segmentos', role: 'radiogroup', 'aria-label': titulo }, Object.entries(valores).map(([v, nome]) =>
+      h('button', { type: 'button', role: 'radio', 'aria-checked': String(atual === v), onclick: () => atual !== v && mandar('classificar', { id: c.id, [campoNome]: v }, `${titulo}: ${nome.toLowerCase()}`) }, nome))))
+  const pos = filaDev().findIndex((x) => x.id === c.id)
+  return h('div', { className: 'linha', estilo: { gap: '18px', alignItems: 'flex-end' } },
+    grupo('prioridade', 'Prioridade', PRIO, c.prioridade, c.prioridadeManual),
+    grupo('complexidade', 'Complexidade', COMPLEX, c.complexidade, c.complexidadeManual),
+    pos >= 0 && h('span', { className: 'mini suave' }, pos === 0 ? 'É o próximo do dev.' : `É o ${pos + 1}º na fila do dev.`),
+    c.story?.motivoPrioridade && h('p', { className: 'mini suave', estilo: { flexBasis: '100%' } }, `PO: ${c.story.motivoPrioridade}`))
+}
+
+/* ---------- Equipe ---------- */
+
+const livre = (c) => !c.rodando && !c.bloqueio && !c.pausadoPorVoce && !c.agendadoPara
+/** O que o dev pega, na ordem do servidor: termina o que já começou antes de começar algo novo. */
+function filaDev() {
+  const etapas = ['publicacao', 'validacao', 'teste', 'desenvolvimento']
+  const emCurso = etapas.flatMap((e) => S.cartoes.filter((c) => c.etapa === e && livre(c)).sort(ordemFila))
+  const prontos = S.cartoes.filter((c) => c.etapa === 'pronto' && livre(c) && (c.furarFila || S.config.automacao.desenvolverPronto)).sort(ordemFila)
+  return [...emCurso, ...prontos]
+}
+
+function faseDoDev(c) {
+  if (c.etapa === 'desenvolvimento') return 'Programando'
+  if (c.etapa === 'teste') return c.qaEscrito ? `Corrigindo o que o teste pegou (rodada ${c.testes.rodadas} de ${S.config.limites.tentativas})` : 'Escrevendo os testes (QA)'
+  if (c.etapa === 'validacao') return `Corrigindo bugs do validador (rodada ${c.rodadasValidacao})`
+  if (c.etapa === 'publicacao') return 'Resolvendo conflito com a main'
+  return 'Trabalhando'
+}
+
+function equipe() {
+  const vivos = S.agentes || []
+  const achar = (id) => S.cartoes.find((c) => c.id === id)
+  const nome = (c) => (c ? `${c.id} · ${c.story?.nome || c.titulo}` : '')
+  const desde = (ms) => `há ${duracao(Date.now() - ms)}`
+  const esperando = (etapas) => S.cartoes.filter((c) => etapas.includes(c.etapa) && c.bloqueio)
+  const fazer = achar(S.filas.fazer)
+  const tiOcupada = fazer && !vivos.some((v) => v.cartaoId === fazer.id)
+  const papel = (id, rotulo, modelo, agora, fila, presos) => ({ id, rotulo, modelo, agora, fila, presos })
+  const rodando = (a) => vivos.filter((v) => v.agente === a)
+  const um = (a, texto) => {
+    const r = rodando(a)
+    if (!r.length) return null
+    const c = achar(r[0].cartaoId)
+    return { c, texto: typeof texto === 'function' ? texto(c, r) : texto, desde: Math.min(...r.map((x) => x.inicio)) }
+  }
+  return [
+    papel('analista', 'Analista', S.config.agentes.analista.modelo, um('analista', 'Pesquisando ideias na web'), [], []),
+    papel('po', 'PO', S.config.agentes.po.modelo, um('po', 'Escrevendo a story'), S.cartoes.filter((c) => c.etapa === 'refinamento' && livre(c)).sort(ordemFila), esperando(['refinado'])),
+    papel('dev', 'Dev e QA', S.config.agentes.dev.modelo, um('dev', (c, r) => (r.length > 1 ? `${r.length} agentes em paralelo` : faseDoDev(c))), filaDev(), esperando(['pronto', 'desenvolvimento', 'teste'])),
+    papel('validador', 'Validador', S.config.agentes.validador.modelo, um('validador', 'Revisando código e prints'), S.cartoes.filter((c) => c.etapa === 'validacao' && livre(c)).sort(ordemFila), esperando(['validacao'])),
+    papel('ti', 'TI', null, tiOcupada ? { c: fazer, texto: { teste: 'Rodando build e testes', validacao: 'Rodando build e testes', publicacao: 'Publicando e conferindo no ar', pronto: 'Preparando a pasta de trabalho', desenvolvimento: 'Guardando o trabalho' }[fazer.etapa] || 'Trabalhando', desde: fazer.historico.at(-1)?.em || Date.now() } : null,
+      S.cartoes.filter((c) => c.etapa === 'publicacao' && livre(c)).sort(ordemFila), esperando(['publicacao', 'no-ar'])),
+  ].map((p) => ({ ...p, nome, desde }))
+}
+
+function faixaEquipe() {
+  return h('div', { className: 'faixa', role: 'group', 'aria-label': 'Equipe agora' }, equipe().map((p) => {
+    const estado = p.agora ? 'ocupado' : p.presos.length ? 'preso' : 'livre'
+    const texto = p.agora ? `${p.agora.c ? `${p.agora.c.id} · ` : ''}${p.agora.texto}` : p.presos.length ? `${p.presos.length} esperando você` : p.fila.length ? `Livre · ${p.fila.length} na fila` : 'Livre'
+    return h('button', { className: `pessoa ${estado}`, onclick: () => { aba = 'equipe'; pintar(true) } }, h('b', {}, p.rotulo), h('span', {}, texto))
+  }))
+}
+
+function telaEquipe() {
+  const hojeDe = (a) => S.execucoes.filter((e) => e.agente === a && mesmoDia(e.em))
+  const MODELO = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' }
+  const item = (c, extra, n) => h('li', {}, h('button', { className: 'texto', onclick: () => abrirCartao(c.id) }, `${n ? `${n}. ` : ''}${c.id} · ${c.story?.nome || c.titulo}`),
+    h('span', { className: 'mini suave' }, [c.prioridade && `prioridade ${PRIO[c.prioridade].toLowerCase()}`, c.complexidade && COMPLEX[c.complexidade].toLowerCase(), extra].filter(Boolean).join(' · ')))
+  return h('div', {},
+    h('p', { className: 'mini suave', estilo: { marginBottom: '12px' } }, 'Cada papel pega um cartão por vez. O dev termina o que já começou antes de abrir algo novo e, entre os novos, vai pela prioridade. Mude a prioridade dentro do cartão.'),
+    h('div', { className: 'grade equipe' }, equipe().map((p) => {
+      const ex = hojeDe(p.id)
+      const soma = (k) => ex.reduce((s, e) => s + (e[k] || 0), 0)
+      const ultimo = log.findLast((l) => l.quem === p.id || (p.id === 'dev' && l.quem === 'qa'))
+      return h('section', { className: 'bloco pilha', estilo: { margin: 0 } },
+        h('div', { className: 'linha', estilo: { justifyContent: 'space-between' } }, h('h2', {}, p.rotulo),
+          h('span', { className: `selo ${p.agora ? 'bom' : p.presos.length ? 'atencao' : ''}` }, p.agora ? 'Trabalhando' : p.presos.length ? 'Esperando você' : 'Livre')),
+        p.agora
+          ? h('div', {}, p.agora.c && h('button', { className: 'texto', estilo: { padding: 0 }, onclick: () => abrirCartao(p.agora.c.id) }, p.nome(p.agora.c)), h('div', {}, h('b', {}, p.agora.texto)), h('div', { className: 'mini suave' }, `Começou ${p.desde(p.agora.desde)}`))
+          : h('p', { className: 'suave' }, p.fila.length ? 'Livre. Vai pegar o primeiro da fila assim que puder.' : 'Livre. Nada na fila.'),
+        ultimo && h('p', { className: 'mini suave' }, `Última ação (${horaDe(ultimo.em)}): ${ultimo.texto.slice(0, 140)}`),
+        h('div', { className: 'mini' }, p.id === 'ti' ? 'Build, testes e publicação: código comum, sem gastar tokens.' : `${MODELO[p.modelo]} · hoje: ${ex.length} execuções, ${ex.filter((e) => !e.ok).length} falhas, ${dinheiro(soma('custo'))}${ex.length ? `, ${duracao((soma('seg') / ex.length) * 1000)} em média` : ''}`),
+        p.presos.length > 0 && h('div', {}, h('h3', {}, 'Esperando a sua resposta'), h('ul', { className: 'fila' }, p.presos.map((c) => item(c, NOME_ETAPA[c.etapa])))),
+        h('div', {}, h('h3', {}, `Fila (${p.fila.length})`), p.fila.length ? h('ol', { className: 'fila' }, p.fila.slice(0, 6).map((c, i) => item(c, p.id === 'dev' ? NOME_ETAPA[c.etapa] : '', i + 1))) : h('p', { className: 'mini suave' }, 'Vazia.')))
+    })))
+}
+
+/* ---------- Gráficos ---------- */
+
+function barrasH(itens, fmt, rotuloGrafico) {
+  const max = Math.max(...itens.map((i) => i.v), 1e-9)
+  return h('div', { className: 'hbar', role: 'list', 'aria-label': rotuloGrafico }, itens.map((i) =>
+    h('div', { className: i.abrir ? 'hb clica' : 'hb', role: 'listitem', tabIndex: i.abrir ? 0 : null, 'data-dica': i.dica || `${i.rotulo}: ${fmt(i.v)}`, onclick: i.abrir, onkeydown: i.abrir && ((e) => e.key === 'Enter' && i.abrir()) },
+      h('span', { className: 'hb-r' }, i.rotulo),
+      h('span', { className: 'hb-t' }, i.v > 0 && h('i', { estilo: { width: `${Math.max((i.v / max) * 100, 1.5)}%` } })),
+      h('span', { className: 'hb-v' }, fmt(i.v)))))
+}
+
+function grafico(id, titulo, destaque, ...conteudo) {
+  return h('details', { className: 'bloco grafico', open: graficosAbertos.has(id), ontoggle: (e) => {
+    e.target.open ? graficosAbertos.add(id) : graficosAbertos.delete(id)
+    localStorage.setItem('esteira-graficos', JSON.stringify([...graficosAbertos]))
+  } }, h('summary', {}, h('span', { className: 'g-tit' }, titulo), h('span', { className: 'g-dest' }, destaque)), h('div', { className: 'g-corpo' }, ...conteudo))
+}
+
+function graficos() {
+  const ativos = S.cartoes.filter((c) => ATIVAS.includes(c.etapa))
+  const IDS = ['etapas', 'prioridade', 'dia', 'agente', 'projeto', 'tempo']
+  const num = (v) => String(v)
+
+  // 1. Cartões por etapa
+  const porEtapa = RAIAS.map(([id, nome, etapas]) => ({ rotulo: nome, v: S.cartoes.filter((c) => etapas.includes(c.etapa)).length }))
+  porEtapa.push({ rotulo: 'Descartadas', v: S.cartoes.filter((c) => c.etapa === 'descartada').length })
+
+  // 2. Prioridade × complexidade (só o que está em andamento ou nas ideias)
+  const abertos = S.cartoes.filter((c) => !['no-ar', 'descartada'].includes(c.etapa))
+  const linhas = ['alta', 'media', 'baixa']
+  const colunas = ['baixa', 'media', 'alta']
+  const cel = (p, x) => abertos.filter((c) => c.prioridade === p && c.complexidade === x)
+  const maxCel = Math.max(1, ...linhas.flatMap((p) => colunas.map((x) => cel(p, x).length)))
+  const semComplex = abertos.filter((c) => !c.complexidade).length
+  const mapa = h('div', { className: 'mapa', role: 'table', 'aria-label': 'Cartões abertos por prioridade e complexidade' },
+    h('div', { role: 'row', className: 'mapa-l' }, h('span', { role: 'columnheader' }), colunas.map((x) => h('span', { role: 'columnheader', className: 'mini suave' }, COMPLEX[x]))),
+    linhas.map((p) => h('div', { role: 'row', className: 'mapa-l' }, h('span', { role: 'rowheader', className: 'mini suave' }, `Prioridade ${PRIO[p].toLowerCase()}`),
+      colunas.map((x) => {
+        const cs = cel(p, x)
+        const f = cs.length / maxCel
+        return h('span', { role: 'cell', className: `mapa-c${f > 0.5 ? ' forte' : ''}`, 'data-dica': cs.length ? cs.map((c) => `${c.id} · ${c.story?.nome || c.titulo}`).join('\n') : 'Nenhum cartão',
+          estilo: cs.length ? { background: `color-mix(in srgb, var(--barra) ${Math.round(18 + 72 * f)}%, var(--painel))` } : {} }, String(cs.length))
+      }))))
+
+  // 3. Gasto por dia
+  const dias = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - 13 + i)
+    const ex = S.execucoes.filter((x) => mesmoDia(x.em, d))
+    const porAg = ['analista', 'po', 'dev', 'validador'].map((a) => [a, ex.filter((e) => e.agente === a).reduce((s, e) => s + e.custo, 0)]).filter(([, v]) => v > 0)
+    return { d, v: ex.reduce((s, x) => s + x.custo, 0), porAg }
+  })
+  const maxDia = Math.max(...dias.map((x) => x.v), 0.01)
+  const dicaDia = (x) => `${x.d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}: ${dinheiro(x.v)}${x.porAg.map(([a, v]) => `\n${AGENTE[a]}: ${dinheiro(v)}`).join('')}`
+  const total14 = dias.reduce((s, x) => s + x.v, 0)
+
+  // 4. Gasto por agente e 5. por projeto
+  const porAgente = ['analista', 'po', 'dev', 'validador'].map((a) => {
+    const ex = S.execucoes.filter((e) => e.agente === a)
+    return { rotulo: AGENTE[a], v: ex.reduce((s, e) => s + e.custo, 0), dica: `${AGENTE[a]}: ${dinheiro(ex.reduce((s, e) => s + e.custo, 0))} em ${ex.length} execuções (${ex.filter((e) => !e.ok).length} falhas)` }
+  })
+  const totalGasto = porAgente.reduce((s, x) => s + x.v, 0)
+  const projetos = S.cartoes.filter((c) => c.custo > 0).sort((a, b) => b.custo - a.custo).slice(0, 8)
+    .map((c) => ({ rotulo: `${c.id} · ${c.story?.nome || c.titulo}`, v: c.custo, dica: `${c.id}: ${dinheiro(c.custo)} · ${NOME_ETAPA[c.etapa]}`, abrir: () => abrirCartao(c.id) }))
+
+  // 6. Tempo médio em cada etapa
+  const SUA_VEZ = ['refinado', 'publicacao']
+  const tempos = ATIVAS.map((etapa) => {
+    const ds = []
+    for (const c of S.cartoes) c.historico.forEach((x, i) => {
+      if (x.etapa !== etapa || c.historico[i - 1]?.etapa === etapa) return
+      const prox = c.historico.slice(i + 1).find((y) => y.etapa !== etapa)
+      ds.push((prox?.em ?? Date.now()) - x.em)
+    })
+    const v = ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length / 3600e3 : 0
+    return { rotulo: `${NOME_ETAPA[etapa]}${SUA_VEZ.includes(etapa) ? ' (sua vez)' : ''}`, v, dica: ds.length ? `${NOME_ETAPA[etapa]}: ${duracao(v * 3600e3)} em média, ${ds.length} passagens${SUA_VEZ.includes(etapa) ? '. Inclui o tempo esperando a sua decisão.' : ''}` : `${NOME_ETAPA[etapa]}: sem dados` }
+  })
+  const lenta = tempos.reduce((a, b) => (b.v > a.v ? b : a))
+
+  const aberto = IDS.every((i) => graficosAbertos.has(i))
+  return h('section', { className: 'graficos' },
+    h('div', { className: 'linha', estilo: { justifyContent: 'space-between', margin: '22px 0 10px' } }, h('h2', {}, 'Como está tudo'),
+      h('button', { onclick: () => { graficosAbertos = new Set(aberto ? [] : IDS); localStorage.setItem('esteira-graficos', JSON.stringify([...graficosAbertos])); pintar() } }, aberto ? 'Fechar todos' : 'Abrir todos')),
+    h('div', { className: 'g-grade' },
+      grafico('etapas', 'Cartões por etapa', `${ativos.length} em andamento`, barrasH(porEtapa, num, 'Cartões por etapa')),
+      grafico('prioridade', 'Prioridade e complexidade', `${abertos.filter((c) => c.prioridade === 'alta').length} de prioridade alta`, mapa,
+        h('p', { className: 'mini suave' }, `Cartões ainda não publicados. O ideal é atacar primeiro o canto de cima à esquerda: prioridade alta e simples.${semComplex ? ` ${semComplex} sem complexidade definida.` : ''}`)),
+      grafico('dia', 'Gasto por dia', `hoje ${dinheiro(dias.at(-1).v)}`,
+        h('div', { className: 'barras', role: 'img', 'aria-label': `Gasto por dia nos últimos 14 dias. ${dias.map((x) => dicaDia(x).replace(/\n/g, ', ')).join('; ')}` },
+          dias.map((x) => h('div', { className: 'col', tabIndex: 0, 'data-dica': dicaDia(x) }, x.v > 0 && h('i', { estilo: { height: `${Math.max((x.v / maxDia) * 100, 2)}%` } })))),
+        h('div', { className: 'datas', 'aria-hidden': 'true' }, dias.map((x, i) => h('span', {}, i % 2 ? '' : String(x.d.getDate())))),
+        h('p', { className: 'mini suave' }, `${dinheiro(total14)} em 14 dias. Limite diário: ${dinheiro(S.config.limites.porDia)}. É o preço equivalente na API: na assinatura, isso consome a sua cota, não vira cobrança.`)),
+      grafico('agente', 'Gasto por agente', dinheiro(totalGasto), barrasH(porAgente, dinheiro, 'Gasto por agente'), h('p', { className: 'mini suave' }, 'Desde o começo da esteira. A TI não gasta tokens.')),
+      grafico('projeto', 'Gasto por projeto', projetos.length ? `maior: ${dinheiro(projetos[0].v)}` : 'sem gasto', projetos.length ? barrasH(projetos, dinheiro, 'Gasto por projeto') : h('p', { className: 'mini suave' }, 'Nenhum projeto gastou ainda.'), projetos.length > 0 && h('p', { className: 'mini suave' }, 'Clique numa barra para abrir o cartão.')),
+      grafico('tempo', 'Tempo em cada etapa', lenta.v ? `mais lenta: ${lenta.rotulo.replace(' (sua vez)', '')}` : 'sem dados', barrasH(tempos, (v) => (v ? duracao(v * 3600e3) : '–'), 'Tempo médio em cada etapa'),
+        h('p', { className: 'mini suave' }, 'Média por passagem. As etapas marcadas "sua vez" medem quanto o cartão esperou a sua decisão.'))))
+}
+
+/* ---------- Dica ao passar o mouse ---------- */
+
+const dica = document.createElement('div')
+dica.id = 'dica'
+dica.setAttribute('role', 'tooltip')
+document.body.append(dica)
+function mostrarDica(alvo, x, y) {
+  dica.textContent = alvo.dataset.dica
+  dica.style.display = 'block'
+  const r = dica.getBoundingClientRect()
+  dica.style.left = `${Math.min(Math.max(8, x - r.width / 2), innerWidth - r.width - 8)}px`
+  dica.style.top = `${y - r.height - 12 < 8 ? y + 18 : y - r.height - 12}px`
+}
+document.addEventListener('pointermove', (e) => {
+  const alvo = e.target.closest?.('[data-dica]')
+  if (alvo) mostrarDica(alvo, e.clientX, e.clientY)
+  else dica.style.display = 'none'
+})
+document.addEventListener('focusin', (e) => {
+  const alvo = e.target.closest?.('[data-dica]')
+  if (!alvo) return (dica.style.display = 'none')
+  const r = alvo.getBoundingClientRect()
+  mostrarDica(alvo, r.left + r.width / 2, r.top)
+})
+
 /* ---------- Atualização ---------- */
 
-const TELAS = { quadro: telaQuadro, pendencias: telaPendencias, metricas: telaMetricas, ajustes: telaAjustes, atividade: telaAtividade }
+const TELAS = { quadro: telaQuadro, equipe: telaEquipe, pendencias: telaPendencias, metricas: telaMetricas, ajustes: telaAjustes, atividade: telaAtividade }
 function pintar(trocouAba = false) {
   if (!S) return
   pintarTopo()
@@ -379,6 +600,9 @@ function pintar(trocouAba = false) {
 }
 let agendado = null
 const pintarLogo = () => (agendado ??= setTimeout(() => { agendado = null; pintar() }, 400))
+
+// Os tempos ("há 12 min") andam sozinhos, mas sem atrapalhar quem está digitando.
+setInterval(() => { if (['quadro', 'equipe'].includes(aba) && !$('#janela').open) pintar() }, 30e3)
 
 const fonte = new EventSource('/eventos')
 fonte.addEventListener('estado', (e) => { const primeira = !S; S = JSON.parse(e.data); pintar(primeira) })

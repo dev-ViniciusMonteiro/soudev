@@ -57,6 +57,8 @@ export const esquemaPO = obj({
   nome: t, slug: { type: 'string', pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }, tipo: { type: 'string', enum: TIPOS },
   historia: t, criterios: lista(t), foraDoEscopo: lista(t),
   risco: { type: 'string', enum: ['baixo', 'medio', 'alto'] }, motivoRisco: t,
+  complexidade: { type: 'string', enum: ['baixa', 'media', 'alta'] },
+  prioridade: { type: 'string', enum: ['alta', 'media', 'baixa'] }, motivoPrioridade: t,
   tarefas: lista(obj({ id: t, titulo: t, descricao: t, arquivos: lista(t), grupo: { type: 'integer', minimum: 0 } })),
   estrategia: { type: 'string', enum: ['unico', 'paralelo'] }, motivoEstrategia: t,
   cenarios: lista(obj({ id: { type: 'string', pattern: '^C[0-9]+$' }, titulo: t, passos: lista(t), esperado: t })),
@@ -74,6 +76,8 @@ ${recados(c)}
 - Escopo: a menor versão que já encanta. O resto vai em foraDoEscopo.
 - Preferir rodar só no navegador. Backend, dependência nova, chave paga, cobrança, dado pessoal ou mudança em algo que já existe: risco "alto" e vira pergunta.
 - tipo "melhoria" altera algo existente. Nos outros, slug é novo e único.
+- complexidade: baixa (um componente, regras simples), media (algumas regras ou telas) ou alta (lógica difícil, muitos arquivos ou integração).
+- prioridade: alta se o ganho é grande e o momento passa logo (data, lei, tendência); baixa se pode esperar meses. Explique em motivoPrioridade.
 - tarefas: de 2 a 5, com os arquivos exatos que cada uma cria ou edita.
 - estrategia: "unico" quase sempre, porque cada agente extra relê o projeto e custa caro. Só use "paralelo" se houver 2 ou mais blocos grandes sem nenhum arquivo em comum. Nesse caso grupo = 1, 2... para os blocos e grupo = 0 para o que integra tudo no fim. Em "unico", todos com grupo 0.
 - cenarios: de 3 a 6, testáveis num navegador de verdade, com dados e resultado exatos. Inclua um caso de erro ou entrada inválida e um em tela de celular.
