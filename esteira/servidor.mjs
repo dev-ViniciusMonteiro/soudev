@@ -8,13 +8,41 @@ import { COMPLEXIDADES, DIR, EVIDENCIAS, PRIORIDADES, SITE, aoMudar, atividade, 
 import { buscarIdeias, dentroDaJanela, descartar, girar, iniciar, ocupacao, parar, pararBusca, pausarTudo, proximaBusca, responder } from './fluxo.mjs'
 import { TIPOS } from './agentes.mjs'
 import { emExecucao, pararAgentes } from './claude.mjs'
-import { pararProcessos } from './ti.mjs'
+import { medirPublicado, pararProcessos } from './ti.mjs'
 
 const PORTA = Number(process.env.ESTEIRA_PORTA || 4777)
 const HOSTS = [`localhost:${PORTA}`, `127.0.0.1:${PORTA}`]
 const clientes = new Set()
 
+/** Medições de tempo de cada cartão, a partir do que aconteceu de verdade. */
+function medicoes(c) {
+  const agora = Date.now()
+  const espera = estado.pendencias.filter((p) => p.cartaoId === c.id && p.status !== 'cancelada')
+    .reduce((s, p) => s + ((p.resposta?.em ?? (p.status === 'aberta' ? agora : p.em)) - p.em), 0)
+  const ex = estado.execucoes.filter((e) => e.cartaoId === c.id)
+  const agentes = {}
+  for (const e of ex) agentes[e.agente] = (agentes[e.agente] || 0) + e.seg * 1000
+  const agentesMs = Object.values(agentes).reduce((s, v) => s + v, 0)
+  const dev = c.historico.find((x) => x.etapa === 'desenvolvimento')?.em
+  const noAr = c.historico.findLast((x) => x.etapa === 'no-ar')?.em
+  const fim = noAr ?? (c.etapa === 'descartada' ? c.historico.at(-1).em : agora)
+  return {
+    totalMs: fim - c.criadoEm,
+    entregaMs: dev ? fim - dev : null,
+    esperaMs: espera,
+    agentes,
+    agentesMs,
+    // Tempo de máquina (build, testes, publicação): só existe para o que rodou depois desta medição.
+    tiMs: c.ocupadoMs ? Math.max(0, c.ocupadoMs - (agentes.dev || 0) - (agentes.validador || 0)) : null,
+    execucoes: ex.length,
+    falhas: ex.filter((e) => !e.ok).length,
+    tokens: ex.reduce((s, e) => s + (e.tokens || 0) + (e.cache || 0), 0),
+  }
+}
+
 const retrato = () => ({
+  medicoes: Object.fromEntries(estado.cartoes.map((c) => [c.id, medicoes(c)])),
+  limiteAtingido: gastoHoje() >= estado.config.limites.porDia,
   cartoes: estado.cartoes,
   pendencias: estado.pendencias.filter((p) => p.status === 'aberta'),
   respondidas: estado.pendencias.filter((p) => p.status === 'respondida').slice(-30),
@@ -206,6 +234,8 @@ servidor.on('error', (e) => {
 servidor.listen(PORTA, '127.0.0.1', () => {
   console.log(`Esteira em http://localhost:${PORTA}  (dados em ${DIR})`)
   registrar('esteira', 'Painel ligado')
+  // Mede pelo commit o que foi ao ar antes da medição existir.
+  for (const c of estado.cartoes) if (c.publicacao?.commit && !c.medida) medirPublicado(c).then(salvar).catch(() => {})
   if (process.argv.includes('--abrir') && process.platform === 'win32') spawn('explorer', [`http://localhost:${PORTA}`], { detached: true, stdio: 'ignore' }).unref()
   setInterval(girar, 15000)
   girar()

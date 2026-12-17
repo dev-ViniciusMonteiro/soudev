@@ -110,6 +110,31 @@ export async function abrir(c) {
 export async function guardar(c, nota) {
   await git(['add', '-A'])
   if (semAvisos(await git(['status', '--porcelain'])).length) await git(['commit', '-q', '-m', `wip ${c.id}: ${nota}`])
+  // Complexidade medida no código de verdade, a cada vez que o trabalho é guardado.
+  const base = await git(['merge-base', 'HEAD', 'origin/main'])
+  c.medida = contarLinhas(await git(['diff', '--numstat', '--no-renames', base, 'HEAD']))
+}
+
+// Arquivos gerados ou de controle não contam como código escrito.
+const GERADOS = /^(public\/(testes|banners)\/|public\/versao\.json$|package(-lock)?\.json$|lib\/site\.js$)/
+/** Conta o que mudou: arquivos e linhas de código, e linhas de teste à parte. */
+export function contarLinhas(numstat) {
+  const m = { arquivos: 0, mais: 0, menos: 0, linhasTeste: 0, arquivosTeste: 0 }
+  for (const l of semAvisos(numstat)) {
+    const [a, d, arq] = l.split('\t')
+    if (!arq || a === '-' || GERADOS.test(arq)) continue
+    if (/^e2e\//.test(arq)) { m.linhasTeste += Number(a); m.arquivosTeste++; continue }
+    m.arquivos++
+    m.mais += Number(a)
+    m.menos += Number(d)
+  }
+  return m
+}
+
+/** Para o que já foi publicado antes desta medição existir: mede pelo commit no ar. */
+export async function medirPublicado(c) {
+  const r = await tentarGit(['show', '--numstat', '--format=', '--no-renames', c.publicacao.commit], REPO)
+  if (r.ok) c.medida = contarLinhas(r.saida)
 }
 
 export async function descartar(c) {

@@ -272,12 +272,15 @@ function tratar(c, e) {
 
 async function ocupar(fila, c, trabalho) {
   filas[fila] = c.id
+  const inicio = Date.now()
   try {
     await trabalho()
   } catch (e) {
     tratar(c, e)
   } finally {
     paradas.delete(c.id)
+    // Tempo medido com o cartão ocupando a esteira (agentes + build, testes e publicação).
+    c.ocupadoMs = (c.ocupadoMs || 0) + (Date.now() - inicio)
     c.rodando = null
     filas[fila] = null
     salvar()

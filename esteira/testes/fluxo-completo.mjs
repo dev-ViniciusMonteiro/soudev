@@ -27,6 +27,8 @@ git(REPO, 'config', 'user.name', 'Teste')
 git(REPO, 'config', 'user.email', 'teste@exemplo.com')
 // Leva junto o que você mudou nestes arquivos e ainda não commitou.
 for (const f of ['playwright.config.js', 'scripts/banners/gerar.mjs']) fs.copyFileSync(path.join(REAL, f), path.join(REPO, f))
+// O teste começa como se nada da esteira tivesse ido ao ar ainda.
+fs.rmSync(path.join(REPO, 'public/versao.json'), { force: true })
 git(REPO, 'add', '-A')
 if (git(REPO, 'diff', '--cached', '--name-only')) git(REPO, 'commit', '-qm', 'mudanças locais')
 git(REPO, 'push', '-q', 'origin', 'main')
