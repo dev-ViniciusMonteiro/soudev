@@ -556,4 +556,3 @@ textarea:focus:not(.dv-palco *):not(.dm *) {
 }
 @media (prefers-reduced-motion: reduce) { .selo-fde i { animation: none; } }
 .selo-fde { white-space: nowrap; }
-@media (max-width: 520px) { .selo-nome { display: none; } }

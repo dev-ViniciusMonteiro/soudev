@@ -87,7 +87,7 @@ export default function Home() {
         </Link>
         <div className="intro-texto">
           <div className="intro-titulo">
-            <span className="selo-fde"><i aria-hidden="true" /><span className="selo-nome">Vinicius Monteiro · </span>Forward Deployed Engineer</span>
+            <span className="selo-fde"><i aria-hidden="true" />Vinicius Monteiro</span>
             <h1>
               Sou FDE e resolvo problemas do dia a dia com <span className="marca-texto">rapidez e segurança</span>.
             </h1>
