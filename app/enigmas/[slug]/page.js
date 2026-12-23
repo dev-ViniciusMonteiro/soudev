@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import LabLinearA from '@/components/enigmas/LabLinearA'
+import LabVoynich from '@/components/enigmas/LabVoynich'
 import { STATUS, enigmas, getEnigma } from '@/lib/enigmas'
 import { metaDescricao, openGraph } from '@/lib/seo'
 import { SITE_URL, jsonLd } from '@/lib/site'
@@ -103,6 +104,7 @@ export default async function EnigmaPage({ params }) {
       </section>
 
       {e.laboratorio && e.slug === 'linear-a' && <LabLinearA />}
+      {e.laboratorio && e.slug === 'voynich' && <LabVoynich />}
 
       <nav className="eg-navegacao" aria-label="Outros enigmas">
         {anterior ? <Link href={`/enigmas/${anterior.slug}`}>← #{posicao - 1} {anterior.nome}</Link> : <span />}

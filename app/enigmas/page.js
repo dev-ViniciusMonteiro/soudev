@@ -47,6 +47,15 @@ export default function EnigmasPage() {
         </span>
       </Link>
 
+      <Link href="/enigmas/voynich#laboratorio" className="eg-destaque-lab eg-destaque-2">
+        <span className="eg-destaque-rotulo">Do laboratório</span>
+        <strong>O Voynich não é rabisco: o vocabulário muda com o assunto</strong>
+        <span>
+          Comparamos o manuscrito com português, latim e textos embaralhados. Ele tem a estatística de uma língua, e páginas escritas pelo
+          mesmo escriba usam palavras diferentes quando o desenho muda de plantas para remédios. Ver a análise →
+        </span>
+      </Link>
+
       <h2 className="eg-h2">O ranking</h2>
       <ListaEnigmas enigmas={enigmas} status={STATUS} />
 

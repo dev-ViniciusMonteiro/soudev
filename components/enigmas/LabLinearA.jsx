@@ -1,4 +1,4 @@
-import { labFracoes as F, labLinearA as L } from '@/lib/enigmas-lab'
+import { labContexto as C, labFracoes as F, labLinearA as L } from '@/lib/enigmas-lab'
 
 const pct = (a, b) => `${Math.round((a / b) * 100)}%`
 const n = (x) => x.toLocaleString('pt-BR')
@@ -154,11 +154,45 @@ export default function LabLinearA() {
       </div>
 
       <div className="eg-experimento">
+        <h3><span>7</span> O papel de cada palavra pelo contexto <em className="eg-ok">Padrões claros</em></h3>
+        <p>
+          Outro caminho é não tentar “ler” a palavra, e sim observar o que ela faz na tábua: se abre o texto, se vem seguida de um
+          número ou de um produto (grãos, vinho, azeite, figos, junça, pessoas) e com quantos produtos diferentes aparece. Assim
+          separamos as {C.total} palavras que aparecem 3 vezes ou mais em tipos de função.
+        </p>
+        <div className="eg-tabela-rolagem">
+          <table className="eg-tabela">
+            <thead><tr><th>Palavra</th><th>Vezes</th><th>Abre a tábua</th><th>Vem antes de número</th><th>Produtos diferentes</th><th>O que vem logo depois</th></tr></thead>
+            <tbody>
+              {C.termos.map((t) => (
+                <tr key={t.palavra}>
+                  <td className="eg-mono">{t.palavra}</td><td>{t.vezes}</td><td>{pct(t.inicio * 100, 100)}</td><td>{pct(t.antesNumero * 100, 100)}</td><td>{t.produtos}</td>
+                  <td>{Object.entries(t.depois).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}×`).join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>SA-RA₂</strong> vem seguida de um <strong>produto</strong> em 15 de 20 vezes (exemplo: <span className="eg-mono">{C.exemplos['SA-RA₂'][1]}</span>) e aparece com todos os produtos. Funciona como um verbo de operação, do tipo “entregue” ou “concedido”. Isso combina com a hipótese, já publicada por estudiosos, de que venha do acadiano <em>šarāku</em>, “conceder”.</li>
+          <li><strong>A-DU</strong> abre a tábua em 80% das vezes e serve para qualquer produto. É um título de operação, não um nome de mercadoria.</li>
+          <li><strong>KI-RO</strong> vem seguida de outra palavra em 5 casos, provavelmente um nome, como em “deve: fulano, 10”. Isso combina com o sentido proposto de “débito” ou “o que falta”.</li>
+          <li><strong>KU-NI-SU</strong> aparece colada ao símbolo de grãos (<span className="eg-mono">{C.exemplos['KU-NI-SU'][0]}</span>). Isso combina com a hipótese de ser um tipo de trigo, do acadiano <em>kunāšu</em>, “trigo emmer”.</li>
+          <li>Palavras como {C.itensLista.slice(0, 6).join(', ')} quase sempre vêm antes de um número e aparecem com poucos produtos. São candidatas a <strong>nomes de pessoas ou de lugares</strong> que recebem ou devem.</li>
+        </ul>
+        <p className="eg-conclusao">
+          <strong>O que isso indica:</strong> dá para montar a “gramática das contas” sem saber a língua. Duas palavras que já tinham
+          sido associadas ao acadiano por pesquisadores (SA-RA₂ e KU-NI-SU) se comportam exatamente como o significado proposto
+          exige. Isso não prova que a língua seja semítica: palavras de comércio passam de uma língua para outra com facilidade.
+        </p>
+      </div>
+
+      <div className="eg-experimento">
         <h3>Próximos passos do laboratório</h3>
         <ul>
           <li>Descobrir o valor dos sinais A e H (cerca de 1/6) quando novas tábuas forem publicadas.</li>
           <li>Comparar a fórmula dos santuários com fórmulas de dedicação em luvita, hitita e línguas semíticas da mesma época.</li>
-          <li>Agrupar palavras pelo produto que vem ao lado (vinho, azeite, grãos) para separar nomes de pessoas de nomes de lugares.</li>
+          <li>Cruzar os nomes candidatos a pessoa com os nomes da Linear B, para achar pessoas ou famílias que sobreviveram à troca de língua.</li>
         </ul>
       </div>
     </section>
