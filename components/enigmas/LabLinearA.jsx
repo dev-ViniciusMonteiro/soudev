@@ -1,4 +1,4 @@
-import { labLinearA as L } from '@/lib/enigmas-lab'
+import { labFracoes as F, labLinearA as L } from '@/lib/enigmas-lab'
 
 const pct = (a, b) => `${Math.round((a / b) * 100)}%`
 const n = (x) => x.toLocaleString('pt-BR')
@@ -119,9 +119,44 @@ export default function LabLinearA() {
       </div>
 
       <div className="eg-experimento">
+        <h3><span>6</span> Quanto vale cada sinal de fração <em className="eg-ok">Valores atuais se sustentam</em></h3>
+        <p>
+          A Linear A tem sinais próprios para frações, que os pesquisadores chamam de J, E, F, K, D, B e outros. Os valores aceitos
+          hoje (J = 1/2, E = 1/4, F = 1/8, K = 1/16, D = 1/5, B = 1/3) foram propostos por estudiosos e nunca confirmados por um
+          texto bilíngue. Fizemos dois testes.
+        </p>
+        <p>
+          <strong>Teste A, pelas somas do KU-RO: inconclusivo.</strong> Das {L.kuro.testados} listas com total, só {F.listasComFracao} têm
+          frações, e a maioria está quebrada. O computador testou milhões de combinações de valores, e nenhuma fez mais listas
+          baterem do que os valores atuais. A única lista com fração que fecha certinho (HT104) é compatível com J = 1/2.
+        </p>
+        <p>
+          <strong>Teste B, pelas combinações: confirma os valores.</strong> Quando dois ou mais sinais de fração aparecem juntos, a
+          soma precisa ser menor que 1. Senão, o escriba escreveria mais um número inteiro.
+        </p>
+        <ul>
+          <li><strong>{F.somaMenor1} de {F.combinacoesTotal}</strong> combinações encontradas no corpus somam menos de 1 com os valores atuais. As exceções foram {F.excecoes.map((e) => `${e.combinacao} (${e.vezes}×)`).join(' e ')}, que podem ser erros de leitura ou de escriba.</li>
+          <li>O sinal D (1/5) aparece repetido <strong>até {F.repeticaoMax.D} vezes</strong> e nunca 5, porque cinco quintos fariam um inteiro. O sinal B (1/3) aparece no máximo {F.repeticaoMax.B} vezes. É exatamente o esperado.</li>
+          <li>Em <strong>{F.maiorAntes} de {F.maiorAntes + F.menorAntes}</strong> pares, a fração maior vem antes da menor, como faziam egípcios e romanos.</li>
+        </ul>
+        <div className="eg-tabela-rolagem">
+          <table className="eg-tabela eg-tabela-curta">
+            <thead><tr><th>Combinação</th><th>Vezes no corpus</th><th>Soma com os valores atuais</th></tr></thead>
+            <tbody>
+              {F.top.map((c) => <tr key={c.combinacao}><td className="eg-mono">{c.combinacao}</td><td>{c.vezes}</td><td>{String(c.soma).replace('.', ',')}{c.menorQue1 ? '' : ' (não fecha)'}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p className="eg-conclusao">
+          <strong>Conclusão:</strong> os valores aceitos passam em quase todos os testes, por um caminho independente do usado pelos
+          pesquisadores. Os sinais A e H, ambos chamados de “cerca de 1/6”, continuam sem valor definido, porque aparecem pouco.
+        </p>
+      </div>
+
+      <div className="eg-experimento">
         <h3>Próximos passos do laboratório</h3>
         <ul>
-          <li>Usar as listas que batem com KU-RO para calcular o valor de cada sinal de fração.</li>
+          <li>Descobrir o valor dos sinais A e H (cerca de 1/6) quando novas tábuas forem publicadas.</li>
           <li>Comparar a fórmula dos santuários com fórmulas de dedicação em luvita, hitita e línguas semíticas da mesma época.</li>
           <li>Agrupar palavras pelo produto que vem ao lado (vinho, azeite, grãos) para separar nomes de pessoas de nomes de lugares.</li>
         </ul>
