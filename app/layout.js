@@ -115,6 +115,7 @@ export default function RootLayout({ children }) {
               <Link href="/4dev">4dev (para programadores)</Link>
               <Link href="/jogos">Jogos</Link>
               <Link href="/vinicut">Vinicut (rede social)</Link>
+              <Link href="/enigmas">Enigmas da Antiguidade</Link>
             </nav>
             <nav className="footer-col" aria-label="Sobre mim">
               <p className="rotulo">Sobre mim</p>

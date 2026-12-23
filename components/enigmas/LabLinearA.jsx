@@ -1,0 +1,131 @@
+import { labLinearA as L } from '@/lib/enigmas-lab'
+
+const pct = (a, b) => `${Math.round((a / b) * 100)}%`
+const n = (x) => x.toLocaleString('pt-BR')
+
+// Laboratório: análises próprias no corpus completo de Linear A. Mostra também o que não se confirmou.
+export default function LabLinearA() {
+  const f = L.formula
+  const linB = L.linB.filter((x) => x.vezes > 0)
+  return (
+    <section id="laboratorio" className="eg-lab-secao">
+      <span className="eg-sobretitulo">Laboratório</span>
+      <h2>Tentando decifrar: o que os números mostram</h2>
+      <p>
+        Analisamos por computador as <strong>{n(L.geral.inscricoes)} inscrições</strong> do corpus aberto de Linear A
+        (projeto lineara.xyz, baseado na edição de referência GORILA), de {L.geral.sitios} sítios arqueológicos. Nenhum
+        computador “lê” uma língua desconhecida sozinho. O que dá para fazer é testar hipóteses com números e separar o que se
+        confirma do que é só impressão. Mostramos os acertos e também o que deu errado.
+      </p>
+
+      <div className="eg-experimento">
+        <h3><span>1</span> A oração dos santuários segue sempre a mesma ordem <em className="eg-ok">Confirmado</em></h3>
+        <p>
+          Algumas palavras só aparecem em objetos de culto, como mesas de oferenda de pedra deixadas em santuários no topo de
+          montanhas. Nenhuma delas aparece nas tábuas de contas. Verificamos a ordem em que elas surgem quando duas ou mais
+          estão no mesmo objeto.
+        </p>
+        <ol className="eg-formula">
+          {f.ordem.map((w) => <li key={w}>{w}</li>)}
+        </ol>
+        <p>
+          <strong>Resultado:</strong> em {f.inscricoes} objetos de {f.sitios.length} santuários diferentes ({f.sitios.join(', ')}),
+          a ordem acima foi respeitada em <strong>{f.aFavor} de {f.aFavor + f.contra} comparações</strong>. Não houve nenhuma inversão.
+          Lugares diferentes, a dezenas de quilômetros de distância, copiavam o mesmo texto na mesma sequência.
+        </p>
+        <div className="eg-tabela-rolagem">
+          <table className="eg-tabela">
+            <thead><tr><th>Objeto</th><th>Santuário</th><th>Palavras na ordem em que aparecem</th></tr></thead>
+            <tbody>
+              {f.sequencias.map((s) => (
+                <tr key={s.doc}><td>{s.doc}</td><td>{s.site}</td><td className="eg-mono">{s.s.join(' → ')}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="eg-conclusao">
+          <strong>O que isso indica:</strong> é uma <strong>fórmula fixa e recitada</strong>, como uma oração ou dedicatória padrão.
+          Uma boa comparação são as fórmulas de dedicação de outras culturas antigas, do tipo “[eu] ofereço a [divindade] …”.
+          JA-SA-SA-RA-ME, que muda para A-SA-SA-RA-ME, fica sempre no mesmo lugar da frase, o que reforça a hipótese de ser
+          um nome ou título divino. <em>Hipótese, não tradução:</em> a ordem confirmada não revela o significado de cada palavra.
+        </p>
+      </div>
+
+      <div className="eg-experimento">
+        <h3><span>2</span> KU-RO significa “total” <em className="eg-ok">Confirmado em parte</em></h3>
+        <p>
+          Nas tábuas de contas, KU-RO aparece no fim das listas, seguido de um número. Somamos os itens de cada lista e
+          comparamos com o número depois de KU-RO.
+        </p>
+        <p>
+          <strong>Resultado:</strong> das {L.kuro.testados} listas que deu para testar, <strong>{L.kuro.batem} batem exatamente</strong>
+          {' '}e outras {L.kuro.proximos} ficam a menos de 5% de diferença. No total, {L.kuro.batem + L.kuro.proximos} de {L.kuro.testados}
+          {' '}({pct(L.kuro.batem + L.kuro.proximos, L.kuro.testados)}). Exemplos exatos:{' '}
+          {L.kuro.exemplos.map((x) => `${x.doc} (${x.parcelas} itens, total ${x.total})`).join(', ')}.
+        </p>
+        <p className="eg-conclusao">
+          <strong>Por que nem todas batem:</strong> muitas tábuas estão quebradas, e os sinais de frações da Linear A ainda têm
+          valores discutidos. Exemplo: na HT9a, a lista soma {L.kuro.naoBatem[0]?.somado} e o total escrito é {L.kuro.naoBatem[0]?.declarado}.
+          A diferença é de uma fração. Isso também ajuda a testar quanto vale cada sinal de fração.
+        </p>
+      </div>
+
+      <div className="eg-experimento">
+        <h3><span>3</span> “A-” e “I-” seriam prefixos de gramática <em className="eg-nao">Não confirmado</em></h3>
+        <p>
+          Existem pares de palavras como KI-RO / A-KI-RO e KU-TA / I-KU-TA, que parecem a mesma palavra com algo na frente.
+          Se A- e I- fossem prefixos, esses pares deveriam ser mais comuns do que com qualquer outra sílaba.
+        </p>
+        <div className="eg-tabela-rolagem">
+          <table className="eg-tabela eg-tabela-curta">
+            <thead><tr><th>Sílaba no início</th><th>Palavras que começam com ela</th><th>Pares “com e sem” a sílaba</th><th>Taxa</th></tr></thead>
+            <tbody>
+              {L.prefixo.map((p) => (
+                <tr key={p.silaba}><td className="eg-mono">{p.silaba}-</td><td>{p.comoInicio}</td><td>{p.pares}</td><td>{String(p.taxa).replace('.', ',')}%</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="eg-conclusao">
+          <strong>Resultado:</strong> SI-, KA- e KI- formam tantos pares quanto I- e A-, ou até mais. Ou seja, esses pares
+          podem ser coincidência. Com tão pouco texto, não dá para afirmar que A- e I- sejam prefixos.
+        </p>
+      </div>
+
+      <div className="eg-experimento">
+        <h3><span>4</span> Palavras que também existem na Linear B (grego)</h3>
+        <p>
+          Algumas palavras aparecem iguais nas duas escritas. Como a Linear B é lida, elas são pontes, principalmente nomes de
+          lugares e de pessoas. Exemplo: <strong>PA-I-TO</strong> é Festo, a cidade onde foi achado o famoso disco.
+        </p>
+        <div className="eg-tabela-rolagem">
+          <table className="eg-tabela eg-tabela-curta">
+            <thead><tr><th>Palavra</th><th>Vezes na Linear A</th><th>Documentos na Linear B</th></tr></thead>
+            <tbody>
+              {linB.map((p) => <tr key={p.palavra}><td className="eg-mono">{p.palavra}</td><td>{p.vezes}</td><td>{p.docsLinB}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="eg-experimento">
+        <h3><span>5</span> Por que é tão difícil, em números</h3>
+        <ul>
+          <li><strong>{n(L.geral.palavras)}</strong> palavras legíveis no corpus inteiro: menos que um capítulo de livro.</li>
+          <li><strong>{n(L.hapax)} das {n(L.geral.palavrasDiferentes)}</strong> palavras diferentes ({pct(L.hapax, L.geral.palavrasDiferentes)}) aparecem <strong>uma vez só</strong>. Sem repetição, não há como comparar contextos.</li>
+          <li>A maioria das palavras tem {L.tamanho[0][0]} ou {L.tamanho[1][0]} sinais ({pct(L.tamanho[0][1] + L.tamanho[1][1], L.geral.palavras)} do total). São nomes curtos e abreviações de contas.</li>
+          <li>As sílabas mais comuns são {L.topSinais.slice(0, 6).map(([s]) => s).join(', ')}, e a vogal A sozinha abre mais palavras do que qualquer outra sílaba.</li>
+        </ul>
+      </div>
+
+      <div className="eg-experimento">
+        <h3>Próximos passos do laboratório</h3>
+        <ul>
+          <li>Usar as listas que batem com KU-RO para calcular o valor de cada sinal de fração.</li>
+          <li>Comparar a fórmula dos santuários com fórmulas de dedicação em luvita, hitita e línguas semíticas da mesma época.</li>
+          <li>Agrupar palavras pelo produto que vem ao lado (vinho, azeite, grãos) para separar nomes de pessoas de nomes de lugares.</li>
+        </ul>
+      </div>
+    </section>
+  )
+}
