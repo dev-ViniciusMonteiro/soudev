@@ -56,6 +56,15 @@ export default function EnigmasPage() {
         </span>
       </Link>
 
+      <Link href="/enigmas/rongorongo#laboratorio" className="eg-destaque-lab eg-destaque-3">
+        <span className="eg-destaque-rotulo">Do laboratório</span>
+        <strong>As tábuas da Ilha de Páscoa copiam textos umas das outras</strong>
+        <span>
+          Em 11.663 glifos, 45 trechos de 10 glifos ou mais se repetem em tábuas diferentes, e uma fórmula curta aparece em 5 textos
+          distintos. Com os glifos embaralhados, isso nunca acontece. Ver a análise →
+        </span>
+      </Link>
+
       <h2 className="eg-h2">O ranking</h2>
       <ListaEnigmas enigmas={enigmas} status={STATUS} />
 

@@ -86,3 +86,5 @@
   .eg-contagem { margin-left: 0; width: 100%; }
 }
 .eg-destaque-2 { margin-top: 12px; background: linear-gradient(135deg, #3a1d5c, #071a52); }
+.eg-destaque-3 { margin-top: 12px; background: linear-gradient(135deg, #7a2e14, #3b1608); }
+.eg-acaso { color: var(--muted); font-size: 0.85em; }
