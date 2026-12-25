@@ -1,4 +1,4 @@
-import { labContexto as C, labFracoes as F, labLinearA as L } from '@/lib/enigmas-lab'
+import { labContexto as C, labFracoes as F, labLinearA as L, labNomesLinB as NB } from '@/lib/enigmas-lab'
 
 const pct = (a, b) => `${Math.round((a / b) * 100)}%`
 const n = (x) => x.toLocaleString('pt-BR')
@@ -188,11 +188,38 @@ export default function LabLinearA() {
       </div>
 
       <div className="eg-experimento">
+        <h3><span>8</span> Nomes que passaram para a Linear B <em className="eg-nao">Não confirmado</em></h3>
+        <p>
+          Algumas palavras existem iguais na Linear A e na Linear B, a escrita grega que veio depois. Se fossem nomes de pessoas ou de
+          lugares que continuaram em uso, deveriam aparecer no mesmo tipo de registro nas duas. Na Linear B, a primeira letra do código
+          da tábua diz o assunto: A é de pessoas, D de ovelhas, F de alimentos, e assim por diante.
+        </p>
+        <p>
+          <strong>Resultado:</strong> das {NB.comContexto} palavras com contexto nas duas escritas, {NB.combinam} aparecem no mesmo tipo
+          de registro ({NB.exemplos.map((e) => e.palavra).join(', ')}). Mas o acaso daria {String(NB.acasoMedia).replace('.', ',')} em média:
+          a chance de ser coincidência é de {Math.round(NB.pAcaso * 100)}%. O teste não mostra nada além do acaso.
+        </p>
+        <div className="eg-tabela-rolagem">
+          <table className="eg-tabela eg-tabela-curta">
+            <thead><tr><th>Ponte entre as escritas</th><th>Vezes na Linear A</th><th>Tábuas na Linear B</th></tr></thead>
+            <tbody>
+              {NB.pontes.map((p) => <tr key={p.palavra}><td className="eg-mono">{p.palavra}</td><td>{p.vezesA}</td><td>{p.docsB} ({p.sitiosB.split(' ').map((s) => ({ KN: 'Cnossos', PY: 'Pilos', TH: 'Tebas' })[s] || s).join(', ')})</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p className="eg-conclusao">
+          <strong>O que fica:</strong> as pontes mais seguras são nomes de lugares de Creta, como PA-I-TO (Festo), SU-KI-RI-TA (Sibrita) e
+          SE-TO-I-JA, que os escribas gregos continuaram escrevendo do mesmo jeito. Já o “tipo de registro” não serve para achar pessoas,
+          porque nomes aparecem em tábuas de todo assunto.
+        </p>
+      </div>
+
+      <div className="eg-experimento">
         <h3>Próximos passos do laboratório</h3>
         <ul>
           <li>Descobrir o valor dos sinais A e H (cerca de 1/6) quando novas tábuas forem publicadas.</li>
           <li>Comparar a fórmula dos santuários com fórmulas de dedicação em luvita, hitita e línguas semíticas da mesma época.</li>
-          <li>Cruzar os nomes candidatos a pessoa com os nomes da Linear B, para achar pessoas ou famílias que sobreviveram à troca de língua.</li>
+          <li>Comparar as palavras com os nomes da Linear B que diferem em um só sinal, para achar variações de grafia de um mesmo nome.</li>
         </ul>
       </div>
     </section>
