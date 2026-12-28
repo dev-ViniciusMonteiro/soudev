@@ -9,6 +9,7 @@
 
 // Página de Ano Novo: fogos de artifício em canvas, mensagem e galeria de fotos de 2015 com frases aleatórias.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { avisoDireitos, fotos2015 } from '@/lib/felizanonovo-fotos'
 import { frases } from '@/lib/felizanonovo-frases'
 
@@ -97,7 +98,7 @@ function Galeria({ aoFechar }) {
       </div>
       <p className="fa-gal-rodape">Com carinho, em memória de quem esteve com a gente e hoje está com Deus.</p>
       <p className="fa-direitos">{avisoDireitos}</p>
-      {foto && (
+      {foto && createPortal(
         <div className="fa-luz" onClick={() => setAberta(null)}
           onTouchStart={(e) => (toque.current = e.touches[0].clientX)}
           onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - (toque.current ?? 0); if (Math.abs(d) > 50) mover(d < 0 ? 1 : -1) }}>
@@ -108,7 +109,8 @@ function Galeria({ aoFechar }) {
           <button className="fa-seta fa-esq" onClick={(e) => { e.stopPropagation(); mover(-1) }} aria-label="Foto anterior">‹</button>
           <button className="fa-seta fa-dir" onClick={(e) => { e.stopPropagation(); mover(1) }} aria-label="Próxima foto">›</button>
           <button className="fa-fechar fa-fechar-luz" onClick={() => setAberta(null)} aria-label="Fechar a foto">✕</button>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )
