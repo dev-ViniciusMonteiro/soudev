@@ -15,8 +15,8 @@ export default function robots() {
     // Google conseguir ler o noindex (next.config.mjs): bloqueado aqui, a URL ainda poderia ser indexada.
     // Um robô com grupo próprio ignora o "*", por isso o disallow se repete.
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/api/'] },
-      { userAgent: robos, allow: '/', disallow: ['/api/'] },
+      { userAgent: '*', allow: '/', disallow: ['/api/', '/felizanonovo'] },
+      { userAgent: robos, allow: '/', disallow: ['/api/', '/felizanonovo'] },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
   }
