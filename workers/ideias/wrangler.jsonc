@@ -30,6 +30,11 @@
     "SESSAO_HORAS": "12",
     // Help Your Dog: provedor e modelo de IA (trocar aqui quando mudar de IA).
     "PET_IA": "workers-ai",
-    "PET_MODELO": "@cf/meta/llama-4-scout-17b-16e-instruct"
+    "PET_MODELO": "@cf/meta/llama-4-scout-17b-16e-instruct",
+    // Claudinho (assistente do site): limite por pessoa por dia em reais, limite geral do dia em dólares.
+    "SITE_URL": "https://www.souvini.com.br",
+    "ASSIST_LIMITE_BRL": "0.30",
+    "ASSIST_LIMITE_DIA_USD": "1",
+    "USD_BRL": "5.5"
   }
 }

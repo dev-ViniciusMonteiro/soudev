@@ -2,11 +2,13 @@
 
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import ChatIdeias from './ChatIdeias'
+import ChatClaudinho from './ChatClaudinho'
 
-// Só aparece na home e nas páginas de categoria. Nas páginas de produto (os /*/[slug]),
-// no currículo (que tem a conversa embutida), convite, vinicut etc. fica escondido.
-const MOSTRAR_EM = ['/', '/ferramentas', '/sistemas', '/apps', '/jogos']
+// Claudinho, o assistente virtual do Vinicius (antes era a caixa "Tem uma ideia?").
+// Aparece na home, nas categorias e nas páginas sobre o Vinicius. Nas páginas de produto
+// (os /*/[slug]), no currículo (que tem a conversa embutida), convite, vinicut etc. fica escondido.
+const MOSTRAR_EM = ['/', '/ferramentas', '/sistemas', '/apps', '/jogos', '/sobre', '/servicos', '/tcc', '/testes']
+const mostrar = (p) => MOSTRAR_EM.includes(p) || p.startsWith('/servicos/')
 
 export default function BalaoIdeias() {
   const pathname = usePathname()
@@ -20,26 +22,20 @@ export default function BalaoIdeias() {
     return () => window.removeEventListener('keydown', h)
   }, [aberto])
 
-  if (!MOSTRAR_EM.includes(pathname)) return null
+  if (!mostrar(pathname)) return null
 
   return (
     <div className="balao-ideias">
       {aberto && (
-        <section className="bi-painel" role="dialog" aria-label="Enviar uma ideia para o soudev">
+        <section className="bi-painel" role="dialog" aria-label="Conversar com o Claudinho, assistente do Vinicius">
           <header className="bi-head">
             <div>
-              <strong>Ideias pro site</strong>
-              <span>Sugira uma ferramenta ou melhoria</span>
+              <strong>Claudinho 🤖</strong>
+              <span>Assistente virtual do Vinicius</span>
             </div>
             <button type="button" className="bi-x" onClick={() => setAberto(false)} aria-label="Fechar">×</button>
           </header>
-          <ChatIdeias
-            chave="soudev-ideias-chat"
-            focar
-            intro="Oi! 👋 Esse site é feito com ideias de quem usa. Tem alguma ferramenta, melhoria ou app que você gostaria de ver aqui? Manda pra mim!"
-            resposta="Anotado! Valeu demais pela ideia 🙌 Pode mandar outra se quiser."
-            placeholder="Escreva sua ideia…"
-          />
+          <ChatClaudinho focar />
         </section>
       )}
 
@@ -47,10 +43,10 @@ export default function BalaoIdeias() {
         type="button"
         className={`bi-fab ${aberto ? 'bi-fab-aberto' : ''}`}
         onClick={() => setAberto((v) => !v)}
-        aria-label={aberto ? 'Fechar caixa de ideias' : 'Enviar uma ideia'}
+        aria-label={aberto ? 'Fechar conversa' : 'Conversar com o Claudinho'}
       >
-        <span aria-hidden="true">{aberto ? '×' : '💡'}</span>
-        {!aberto && <span className="bi-fab-txt">Tem uma ideia?</span>}
+        <span aria-hidden="true">{aberto ? '×' : '🤖'}</span>
+        {!aberto && <span className="bi-fab-txt">Fale com o Claudinho</span>}
       </button>
     </div>
   )

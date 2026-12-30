@@ -18,6 +18,7 @@ import { rotasGrupos } from './grupos.js'
 import { rotasJornal } from './jornal.js'
 import { rotasPet } from './pet.js'
 import { rotasIA } from './ia.js'
+import { rotasAssistente, listarConversas, lerConversa, acaoConversa } from './assistente.js'
 
 const enc = new TextEncoder()
 
@@ -153,6 +154,10 @@ export default {
       const pet = await rotasPet(request, env)
       if (pet) return pet
 
+      // Claudinho, o assistente virtual do site: rota /assistente.
+      const as = await rotasAssistente(request, env)
+      if (as) return as
+
       // IA de texto (Claude, modelo mais barato): rota de teste só em dev.
       const ia = await rotasIA(request, env)
       if (ia) return ia
@@ -175,6 +180,7 @@ export default {
 
       if (pathname === '/admin' || pathname === '/admin/') return await adminHome(request, env)
       if (pathname === '/admin/comentarios') return await adminComentarios(request, env)
+      if (pathname === '/admin/conversas') return await adminConversas(request, env)
       if (pathname === '/admin/export.csv') return await adminExportCsv(request, env)
       if (pathname === '/admin/login' && metodo === 'POST') return await adminLogin(request, env)
       if (pathname === '/admin/logout' && metodo === 'POST') return adminLogout(env)
@@ -409,6 +415,28 @@ async function adminHome(request, env) {
   return html(paginaPainel(results || [], filtro, totais, env))
 }
 
+async function adminConversas(request, env) {
+  if (!(await estaLogado(request, env))) return html(paginaLogin())
+  const url = new URL(request.url)
+  if (request.method === 'POST') {
+    const form = await request.formData()
+    const id = String(form.get('id') || '')
+    await acaoConversa(env, id, String(form.get('acao') || ''))
+    const volta = String(form.get('volta') || '')
+    const destino = volta === 'conversa' && form.get('acao') !== 'excluir' ? `/admin/conversas?id=${encodeURIComponent(id)}` : `/admin/conversas${volta && volta !== 'conversa' ? `?status=${encodeURIComponent(volta)}` : ''}`
+    return new Response(null, { status: 303, headers: { Location: destino } })
+  }
+  const id = url.searchParams.get('id')
+  if (id) {
+    const dados = await lerConversa(env, id)
+    if (!dados) return new Response(null, { status: 303, headers: { Location: '/admin/conversas' } })
+    if (dados.conversa.status === 'nova') await acaoConversa(env, id, 'lida')
+    return html(paginaConversa(dados))
+  }
+  const filtro = url.searchParams.get('status') || ''
+  return html(paginaConversas(await listarConversas(env, filtro), filtro))
+}
+
 /* ------------------------------- páginas HTML ----------------------------- */
 
 const BASE_CSS = `
@@ -475,6 +503,7 @@ function paginaPainel(ideias, filtro, totais, env) {
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
   <h1>Ideias da comunidade${totais.nova ? ` <span style="background:#3a63ff;color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;vertical-align:middle">${totais.nova} nova${totais.nova > 1 ? 's' : ''}</span>` : ''}</h1>
   <div style="display:flex;gap:8px">
+    <a href="/admin/conversas" style="text-decoration:none"><button type="button">💬 Conversas do Claudinho</button></a>
     <a href="/admin/comentarios" style="text-decoration:none"><button type="button" class="ghost">Comentários</button></a>
     <a href="/admin/export.csv" style="text-decoration:none"><button type="button" class="ghost">Exportar CSV</button></a>
     <form method="post" action="/admin/logout"><button class="ghost">Sair</button></form>
@@ -520,5 +549,76 @@ function paginaComentarios(comentarios) {
 </div>
 <p class="muted">Aparecem publicamente no site. Use "Ocultar" para tirar do site sem apagar, ou "Excluir".</p>
 ${comentarios.length ? linhas : '<div class="card" style="margin-top:12px"><p class="muted">Nenhum comentário ainda.</p></div>'}
+</div></body></html>`
+}
+
+const dataBr = (ms) => new Date(ms).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+const reais = (micro, cambio = 5.5) => `R$ ${((micro / 1e6) * cambio).toFixed(3).replace('.', ',')}`
+
+function paginaConversas({ conversas, totais, gastoHojeUsd }, filtro) {
+  const chip = (valor, rotulo, n) =>
+    `<a href="/admin/conversas${valor ? `?status=${valor}` : ''}" style="text-decoration:none">
+      <span style="display:inline-block;padding:6px 11px;border-radius:999px;margin:0 6px 6px 0;
+      background:${filtro === valor ? '#3a63ff' : '#242934'};color:${filtro === valor ? '#fff' : '#cdd3de'}">${rotulo} <b>${n}</b></span></a>`
+  const linhas = conversas.map((c) => {
+    const nova = c.status === 'nova'
+    return `<a href="/admin/conversas?id=${esc(c.id)}" style="text-decoration:none;color:inherit">
+      <div class="card" style="margin-top:10px;display:flex;gap:14px;align-items:center;${nova ? 'border-color:#3a63ff' : ''};opacity:${c.status === 'arquivada' ? '.55' : '1'}">
+        <div style="font-size:26px">${nova ? '🟦' : '💬'}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:${nova ? 700 : 500};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.primeira || '(sem texto)')}</div>
+          <div class="muted" style="font-size:13px">${esc(dataBr(c.atualizado_em))} · ${c.msgs} mensagens · ${esc(c.pagina || 'página ?')} · ${reais(c.custo_micro)}</div>
+        </div>
+        ${nova ? '<span style="background:#3a63ff;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px">nova</span>' : ''}
+      </div></a>`
+  }).join('')
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Conversas · Admin</title>
+<meta name="robots" content="noindex"><style>${BASE_CSS}</style></head>
+<body><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <h1>💬 Conversas do Claudinho</h1>
+  <a href="/admin" style="text-decoration:none"><button class="ghost">← Ideias</button></a>
+</div>
+<p class="muted">Cada linha é uma conversa de um visitante. Clique para ler como chat. Gasto de IA hoje (todos): <b>US$ ${gastoHojeUsd.toFixed(4)}</b> (≈ ${reais(gastoHojeUsd * 1e6)}).</p>
+<div style="margin:14px 0">
+  ${chip('', 'Todas', totais.nova + totais.lida + totais.arquivada)}
+  ${chip('nova', 'Novas', totais.nova)}
+  ${chip('lida', 'Lidas', totais.lida)}
+  ${chip('arquivada', 'Arquivadas', totais.arquivada)}
+</div>
+${conversas.length ? linhas : '<div class="card"><p class="muted">Nenhuma conversa ainda.</p></div>'}
+</div></body></html>`
+}
+
+function paginaConversa({ conversa: c, mensagens }) {
+  const bolhas = mensagens.map((m) => {
+    const bot = m.papel === 'bot'
+    return `<div style="display:flex;justify-content:${bot ? 'flex-start' : 'flex-end'};margin:8px 0">
+      <div style="max-width:78%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-break:break-word;
+        background:${bot ? '#242934' : '#3a63ff'};color:${bot ? '#e7e9ee' : '#fff'};
+        border-${bot ? 'bottom-left' : 'bottom-right'}-radius:4px">
+        <div style="font-size:12px;opacity:.75;margin-bottom:3px">${bot ? '🤖 Claudinho' : '🙋 Visitante'} · ${esc(dataBr(m.criado_em))}</div>
+        ${esc(m.texto)}
+      </div></div>`
+  }).join('')
+  const botao = (acao, rotulo, cls = 'ghost', conf = '') =>
+    `<button class="${cls}" name="acao" value="${acao}"${conf ? ` onclick="return confirm('${conf}')"` : ''}>${rotulo}</button>`
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Conversa · Admin</title>
+<meta name="robots" content="noindex"><style>${BASE_CSS}</style></head>
+<body><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <h1>Conversa</h1>
+  <a href="/admin/conversas" style="text-decoration:none"><button class="ghost">← Todas as conversas</button></a>
+</div>
+<p class="muted">Começou em ${esc(dataBr(c.criado_em))} na página <b>${esc(c.pagina || '?')}</b> · ${c.msgs} mensagens · custo ${reais(c.custo_micro)} · visitante ${esc(String(c.ip_hash || '').slice(0, 6))}</p>
+<form method="post" action="/admin/conversas" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px">
+  <input type="hidden" name="id" value="${esc(c.id)}"><input type="hidden" name="volta" value="conversa">
+  ${c.status === 'nova' ? botao('lida', 'Marcar lida') : botao('nova', 'Marcar como nova')}
+  ${c.status !== 'arquivada' ? botao('arquivada', 'Arquivar') : ''}
+  ${botao('excluir', 'Excluir', 'danger', 'Excluir esta conversa?')}
+</form>
+<div class="card">${bolhas || '<p class="muted">Sem mensagens.</p>'}</div>
 </div></body></html>`
 }

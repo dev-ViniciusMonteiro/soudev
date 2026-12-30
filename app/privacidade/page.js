@@ -47,6 +47,16 @@ export default function Privacidade() {
           <a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.instagramHandle}</a>.
         </p>
 
+        <h2>Claudinho, o assistente virtual</h2>
+        <p>
+          O Claudinho (o balão “Fale com o Claudinho”) é uma inteligência artificial que responde dúvidas sobre o Vinicius e o site.
+          As mensagens são enviadas para a Anthropic, empresa que fornece a IA (Claude), só para gerar a resposta, e a conversa fica
+          guardada no servidor do site (Cloudflare) junto com a página de onde veio, para o Vinicius ler e melhorar o atendimento. Não
+          guardamos seu IP, só um código embaralhado usado para limitar o uso diário. Não envie dados sensíveis pelo chat. A IA pode errar:
+          para algo importante, fale direto com o Vinicius. Peça a exclusão de uma conversa pelo Instagram{' '}
+          <a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.instagramHandle}</a>.
+        </p>
+
         <h2>Cookies</h2>
         <p>
           <strong>Necessários:</strong> guardam no seu navegador a escolha feita no aviso de cookies, por 12 meses.
