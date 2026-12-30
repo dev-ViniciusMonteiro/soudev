@@ -7,6 +7,7 @@ import ChatClaudinho from './ChatClaudinho'
 // Claudinho, o assistente virtual do Vinicius (antes era a caixa "Tem uma ideia?").
 // Aparece na home, nas categorias e nas páginas sobre o Vinicius. Nas páginas de produto
 // (os /*/[slug]), no currículo (que tem a conversa embutida), convite, vinicut etc. fica escondido.
+// No celular abre em tela cheia, no estilo do WhatsApp.
 const MOSTRAR_EM = ['/', '/ferramentas', '/sistemas', '/apps', '/jogos', '/sobre', '/servicos', '/tcc', '/testes']
 const mostrar = (p) => MOSTRAR_EM.includes(p) || p.startsWith('/servicos/')
 
@@ -14,28 +15,44 @@ export default function BalaoIdeias() {
   const pathname = usePathname()
   const [aberto, setAberto] = useState(false)
 
-  // Esc fecha
+  // Esc fecha; no celular trava o scroll da página enquanto o chat está aberto
   useEffect(() => {
     if (!aberto) return
     const h = (e) => e.key === 'Escape' && setAberto(false)
     window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
+    const celular = window.matchMedia('(max-width: 640px)').matches
+    const antes = document.body.style.overflow
+    if (celular) document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', h)
+      document.body.style.overflow = antes
+    }
+  }, [aberto])
+
+  // Altura real da tela visível (encolhe quando o teclado do celular abre)
+  useEffect(() => {
+    if (!aberto || !window.visualViewport) return
+    const vv = window.visualViewport
+    const ajusta = () => {
+      document.documentElement.style.setProperty('--cl-altura', `${vv.height}px`)
+      document.documentElement.style.setProperty('--cl-topo', `${vv.offsetTop}px`)
+    }
+    ajusta()
+    vv.addEventListener('resize', ajusta)
+    vv.addEventListener('scroll', ajusta)
+    return () => {
+      vv.removeEventListener('resize', ajusta)
+      vv.removeEventListener('scroll', ajusta)
+    }
   }, [aberto])
 
   if (!mostrar(pathname)) return null
 
   return (
-    <div className="balao-ideias">
+    <div className={`balao-ideias ${aberto ? 'bi-aberto' : ''}`}>
       {aberto && (
-        <section className="bi-painel" role="dialog" aria-label="Conversar com o Claudinho, assistente do Vinicius">
-          <header className="bi-head">
-            <div>
-              <strong>Claudinho 🤖</strong>
-              <span>Assistente virtual do Vinicius</span>
-            </div>
-            <button type="button" className="bi-x" onClick={() => setAberto(false)} aria-label="Fechar">×</button>
-          </header>
-          <ChatClaudinho focar />
+        <section className="bi-painel cl-painel" role="dialog" aria-label="Conversa com o Claudinho">
+          <ChatClaudinho onFechar={() => setAberto(false)} />
         </section>
       )}
 
@@ -45,8 +62,9 @@ export default function BalaoIdeias() {
         onClick={() => setAberto((v) => !v)}
         aria-label={aberto ? 'Fechar conversa' : 'Conversar com o Claudinho'}
       >
-        <span aria-hidden="true">{aberto ? '×' : '🤖'}</span>
+        <span aria-hidden="true">{aberto ? '×' : '💬'}</span>
         {!aberto && <span className="bi-fab-txt">Fale com o Claudinho</span>}
+        {!aberto && <span className="bi-fab-online" aria-hidden="true" />}
       </button>
     </div>
   )
