@@ -80,10 +80,14 @@ function extrairJson(s) {
   try { return JSON.parse(t.slice(ini, fim + 1)) } catch { return null }
 }
 
+// O modelo às vezes solta palavras em chinês/japonês/coreano no meio do português: essas frases saem.
+const ESTRANHO = /[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]/
+const limpo = (s) => !PROIBIDO.test(s) && !ESTRANHO.test(s)
+
 const lista = (v, max, tam) =>
   (Array.isArray(v) ? v : [])
     .map((x) => txt(typeof x === 'string' ? x : x?.texto ?? '', tam))
-    .filter((x) => x && !PROIBIDO.test(x))
+    .filter((x) => x && limpo(x))
     .slice(0, max)
 
 const um = (v, opcoes, padrao) => (opcoes.includes(v) ? v : padrao)
@@ -116,7 +120,7 @@ const SISTEMA = `Você é o assistente de TRIAGEM do app "Help Your Dog", para t
 Regras que você nunca quebra:
 - Você não dá diagnóstico fechado e não indica remédio, dose, pomada ou colírio. Pode citar possibilidades em linguagem simples ("pode ser alergia, sarna, fungo...") deixando claro que só o veterinário confirma.
 - Na dúvida, escolha a urgência MAIS alta.
-- Fale português do Brasil, simples, curto e acolhedor.
+- Escreva SOMENTE em português do Brasil (nenhuma palavra em outro idioma), simples, curto e acolhedor.
 - Responda SOMENTE com um objeto JSON válido, sem texto fora dele.`
 
 /* ------------------------------ rotas ------------------------------ */
@@ -155,17 +159,17 @@ Responda só com este JSON:
   if (!d) return erro(502, 'A IA respondeu fora do formato. Tente de novo.')
   const perguntas = (Array.isArray(d.perguntas) ? d.perguntas : [])
     .map((p, i) => ({ id: `ia${i + 1}`, texto: txt(typeof p === 'string' ? p : p?.texto, 180) }))
-    .filter((p) => p.texto && !PROIBIDO.test(p.texto))
+    .filter((p) => p.texto && limpo(p.texto))
     .slice(0, 5)
   return json({
     regiao,
     caoNaFoto: d.cao_na_foto !== false,
     fotoBoa: d.foto_boa !== false,
-    dicaFoto: txt(d.dica_foto, 240),
+    dicaFoto: limpo(String(d.dica_foto)) ? txt(d.dica_foto, 240) : '',
     achados: lista(d.achados, 6, 200),
     possibilidades: lista(d.possibilidades, 3, 160),
     alertaVisual: d.alerta_visual === true,
-    alertaMotivo: txt(d.alerta_motivo, 240),
+    alertaMotivo: limpo(String(d.alerta_motivo)) ? txt(d.alerta_motivo, 240) : '',
     perguntas,
     urgencia: um(d.urgencia, URGENCIAS, 'amarelo'),
     modelo: r.modelo,
@@ -209,7 +213,7 @@ Responda só com este JSON:
   if (!d) return erro(502, 'A IA respondeu fora do formato. Tente de novo.')
   return json({
     urgencia: um(d.urgencia, URGENCIAS, 'amarelo'),
-    motivo: PROIBIDO.test(String(d.motivo)) ? '' : txt(d.motivo, 400),
+    motivo: limpo(String(d.motivo)) ? txt(d.motivo, 400) : '',
     observar: lista(d.observar, 5, 180),
     cuidados: lista(d.cuidados, 4, 180),
     perguntarAoVet: lista(d.perguntar_ao_vet, 4, 180),
