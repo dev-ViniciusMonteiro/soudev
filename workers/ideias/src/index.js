@@ -17,6 +17,7 @@ import { rotasWebhook } from './webhook.js'
 import { rotasGrupos } from './grupos.js'
 import { rotasJornal } from './jornal.js'
 import { rotasPet } from './pet.js'
+import { rotasIA } from './ia.js'
 
 const enc = new TextEncoder()
 
@@ -151,6 +152,10 @@ export default {
       // Help Your Dog (triagem do cão por foto): rotas /pet/*.
       const pet = await rotasPet(request, env)
       if (pet) return pet
+
+      // IA de texto (Claude, modelo mais barato): rota de teste só em dev.
+      const ia = await rotasIA(request, env)
+      if (ia) return ia
 
       // Webhook Inspector (4dev): rotas /wh/*.
       const wh = await rotasWebhook(request, env, ctx)
