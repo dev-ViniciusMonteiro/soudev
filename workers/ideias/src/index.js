@@ -16,6 +16,7 @@ import { rotasCatalogo } from './catalogo.js'
 import { rotasWebhook } from './webhook.js'
 import { rotasGrupos } from './grupos.js'
 import { rotasJornal } from './jornal.js'
+import { rotasPet } from './pet.js'
 
 const enc = new TextEncoder()
 
@@ -146,6 +147,10 @@ export default {
       // Meu Jornal: rotas /jn/* (jornais, matérias, fotos).
       const jn = await rotasJornal(request, env, ctx)
       if (jn) return jn
+
+      // Help Your Dog (triagem do cão por foto): rotas /pet/*.
+      const pet = await rotasPet(request, env)
+      if (pet) return pet
 
       // Webhook Inspector (4dev): rotas /wh/*.
       const wh = await rotasWebhook(request, env, ctx)

@@ -20,10 +20,16 @@
     }
   ],
 
+  // Workers AI (Help Your Dog lê as fotos com um modelo de visão da Cloudflare). Cota grátis diária.
+  "ai": { "binding": "AI" },
+
   // Variáveis públicas (não são segredo). Os segredos (hash da senha e chave de sessão)
   // entram por `wrangler secret put`, nunca aqui.
   "vars": {
     "ADMIN_USER": "vinivn",
-    "SESSAO_HORAS": "12"
+    "SESSAO_HORAS": "12",
+    // Help Your Dog: provedor e modelo de IA (trocar aqui quando mudar de IA).
+    "PET_IA": "workers-ai",
+    "PET_MODELO": "@cf/meta/llama-4-scout-17b-16e-instruct"
   }
 }

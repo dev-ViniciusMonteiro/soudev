@@ -1,0 +1,58 @@
+/* Help Your Dog: triagem do cão por foto. */
+.hyd-topo h1 { margin-bottom: 6px; }
+.hyd-aviso { border-left: 4px solid var(--amber); background: color-mix(in srgb, var(--amber) 9%, transparent); padding: 10px 14px; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; font-size: .95rem; }
+.hyd { scroll-margin-top: 90px; max-width: 760px; margin: 20px 0 32px; }
+.hyd-passos { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 14px; counter-reset: p; }
+.hyd-passos li { flex: 1; counter-increment: p; text-align: center; font-size: .85rem; color: var(--muted); padding-top: 8px; border-top: 4px solid var(--line); }
+.hyd-passos li::before { content: counter(p) '. '; }
+.hyd-passos li.atual { color: var(--text); font-weight: 600; border-color: var(--accent); }
+.hyd-passos li.feito { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.hyd-cartao { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; }
+.hyd-cartao h2 { font-size: 1.25rem; margin: 6px 0 4px; }
+.hyd-cartao h2 + * { margin-top: 0; }
+.hyd-cartao h3 { font-size: 1.05rem; margin: 20px 0 6px; }
+.hyd-cartao ul { margin: 0; padding-left: 20px; line-height: 1.55; }
+.hyd-sub { color: var(--muted); font-size: .93rem; margin: 4px 0 12px; }
+.hyd-alertas { display: grid; gap: 6px; margin-bottom: 14px; }
+.hyd-alertas label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; line-height: 1.4; }
+.hyd-alertas label.marcado { border-color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
+.hyd-alertas input { margin-top: 3px; accent-color: var(--red); width: 18px; height: 18px; flex: none; }
+.hyd-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+.hyd-campos label, .hyd-obs { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+.hyd-campos input, .hyd-obs textarea { font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 9px 10px; }
+.hyd-obs { margin-top: 14px; }
+.hyd-rotulo { margin: 14px 0 6px; font-size: .9rem; color: var(--muted); }
+.hyd-opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.hyd-opcoes button, .hyd-regioes button { font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+.hyd-opcoes button.ativo, .hyd-regioes button.ativo { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.hyd-regioes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.hyd-regioes button { border-radius: var(--radius-lg); display: flex; gap: 8px; align-items: center; text-align: left; padding: 12px; }
+.hyd-regioes span { font-size: 1.3rem; }
+.hyd-dica { background: var(--panel-2); border-radius: var(--radius); padding: 10px 12px; margin: 14px 0; font-size: .93rem; }
+.hyd-fotos { display: flex; flex-wrap: wrap; gap: 10px; }
+.hyd-fotos figure { position: relative; margin: 0; }
+.hyd-fotos img { width: 120px; height: 120px; object-fit: cover; border-radius: var(--radius-lg); display: block; }
+.hyd-fotos figure button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 1.1rem; cursor: pointer; }
+.hyd-add { width: 120px; height: 120px; border: 2px dashed var(--line-strong); border-radius: var(--radius-lg); display: grid; place-content: center; text-align: center; gap: 4px; font-size: .85rem; color: var(--muted); cursor: pointer; padding: 8px; }
+.hyd-add span { font-size: 1.8rem; color: var(--accent); }
+.hyd-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.hyd-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.hyd-erro { color: var(--red); font-weight: 500; }
+.hyd-pergunta { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.hyd-pergunta p { margin: 0 0 8px; font-weight: 500; }
+.hyd-analise { margin-bottom: 10px; }
+.hyd-nivel { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: var(--radius-lg); margin: 12px 0; border: 2px solid; }
+.hyd-nivel strong { font-size: 1.3rem; display: block; }
+.hyd-nivel p { margin: 2px 0 0; }
+.hyd-nivel-icone { font-size: 2rem; }
+.hyd-vermelho { border-color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+.hyd-vermelho strong { color: var(--red); }
+.hyd-amarelo { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 10%, transparent); }
+.hyd-amarelo strong { color: var(--amber); }
+.hyd-verde { border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }
+.hyd-verde strong { color: var(--green); }
+.hyd-ficha { white-space: pre-wrap; font-family: var(--font-mono); font-size: .82rem; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; max-height: 360px; overflow: auto; }
+@media print {
+  .site-header, .site-footer, .breadcrumb, .hyd-topo, .hyd-passos, .hyd-acoes, .tool-info { display: none !important; }
+  .hyd-ficha { max-height: none; border: 0; }
+}

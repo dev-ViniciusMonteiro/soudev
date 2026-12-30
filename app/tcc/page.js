@@ -134,7 +134,8 @@ export default function Tcc() {
         <p className="tcc-aviso">
           <strong>O próximo passo:</strong> estou retomando o projeto para virar um app de verdade, começando por cães, com foco em
           analisar <strong>fotos</strong> além das perguntas. Como no TCC, ele vai indicar a urgência de procurar um veterinário, não
-          dar diagnóstico.
+          dar diagnóstico.{' '}
+          <Link href="/pet">Experimente o Help Your Dog</Link>.
         </p>
       </section>
 
