@@ -55,7 +55,7 @@ function Entrada({ aoEntrar }) {
             <>
               <label>Nome do jornal<input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} placeholder="Ex.: Gazeta do Bairro" maxLength={60} required /></label>
               <label>Link do jornal
-                <span className="je-prefixo"><span>soudev.vercel.app/j/</span><input value={slug} onChange={(e) => { setSlugMexido(true); setF({ ...f, slug: slugDe(e.target.value) }) }} placeholder="gazeta-do-bairro" required /></span>
+                <span className="je-prefixo"><span>souvini.com.br/j/</span><input value={slug} onChange={(e) => { setSlugMexido(true); setF({ ...f, slug: slugDe(e.target.value) }) }} placeholder="gazeta-do-bairro" required /></span>
                 {disp && <small className={disp.disponivel ? 'je-ok' : 'je-erro-txt'}>{disp.disponivel ? 'Disponível ✓' : disp.motivo || 'Já está em uso.'}</small>}
               </label>
             </>

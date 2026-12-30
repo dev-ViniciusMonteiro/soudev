@@ -140,6 +140,6 @@ export function resumoTexto(c, r, ac) {
     linhas.push('', 'Acertos:')
     for (const t of ac.transferencias) linhas.push(`➡️ ${t.de} paga ${reais(t.valor)} para ${t.para}`)
   }
-  linhas.push('', 'Feito no Racha Conta: soudev.vercel.app/apps/racha-conta')
+  linhas.push('', 'Feito no Racha Conta: souvini.com.br/apps/racha-conta')
   return linhas.join('\n')
 }

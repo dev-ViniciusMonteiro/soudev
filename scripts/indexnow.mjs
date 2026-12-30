@@ -2,7 +2,7 @@
 // O Google não participa: para ele vale o sitemap no Search Console.
 // Rode depois que o deploy terminar:  npm run indexnow            (todas as páginas do sitemap)
 //                                     npm run indexnow -- /sobre  (só as páginas informadas)
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://soudev.vercel.app').replace(/\/$/, '')
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.souvini.com.br').replace(/\/$/, '')
 // A chave é pública por definição: prova a posse do site pelo arquivo public/<chave>.txt.
 const key = '3f4488b9012b19cb901ad84e32cdae79'
 const keyLocation = `${SITE}/${key}.txt`
