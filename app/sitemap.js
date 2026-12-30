@@ -16,6 +16,7 @@ export default function sitemap() {
     pagina('', '/banner-vinicius.jpg'),
     pagina('/sobre', '/vinicius-rosto.jpg'),
     pagina('/curriculo'),
+    pagina('/tcc'),
     pagina('/servicos'),
     ...servicos.map((s) => pagina(`/servicos/${s.slug}`)),
     ...gruposDeProjetos.flatMap((g) => [pagina(g.href), ...g.itens.map((i) => pagina(i.href, i.banner))]),

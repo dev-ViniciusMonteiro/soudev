@@ -1,0 +1,18 @@
+/* TCC: aplicativo de pré-atendimento canino com IA. */
+.tcc-ficha { margin: 0; border-top: 1px solid var(--line); }
+.tcc-ficha div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 20px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.tcc-ficha dt { color: var(--muted); }
+.tcc-ficha dd { margin: 0; font-weight: 500; }
+.tcc-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 16px; }
+.tcc-numeros div { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.tcc-numeros strong { display: block; font-size: 2rem; line-height: 1.1; }
+.tcc-numeros span { color: var(--muted); font-size: .92rem; }
+.tcc-fluxo { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: passo; }
+.tcc-fluxo li { counter-increment: passo; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.tcc-fluxo li::before { content: counter(passo); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent, #0e359d); color: #fff; font-weight: 700; }
+.tcc-fluxo b { display: block; }
+.tcc-fluxo span { color: var(--muted); font-size: .93rem; }
+.tcc-pilha { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
+.tcc-pilha li { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+.tcc-aviso { border-left: 4px solid #d98e04; background: rgba(217, 142, 4, .08); padding: 12px 16px; border-radius: 0 10px 10px 0; }
+@media (max-width: 560px) { .tcc-ficha div { grid-template-columns: 1fr; } }

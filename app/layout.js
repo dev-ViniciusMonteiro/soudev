@@ -65,6 +65,7 @@ const menu = [
   ['/4dev', '4dev'],
   ['/jogos', 'Jogos'],
   ['/sobre', 'Sobre mim'],
+  ['/tcc', 'TCC'],
   ['/curriculo', 'Currículo'],
   ['/servicos', 'Serviços e orçamento'],
   [site.instagram, 'Instagram'],
@@ -89,6 +90,7 @@ export default function RootLayout({ children }) {
               <Link href="/apps">Apps</Link>
               <Link href="/4dev">4dev</Link>
               <Link href="/jogos">Jogos</Link>
+              <Link href="/tcc">TCC</Link>
               <Link href="/curriculo">Currículo</Link>
               <Link href="/servicos" className="nav-cta">Serviços</Link>
               <Busca indice={indiceBusca} />
@@ -120,6 +122,7 @@ export default function RootLayout({ children }) {
             <nav className="footer-col" aria-label="Sobre mim">
               <p className="rotulo">Sobre mim</p>
               <Link href="/sobre">Quem é Vinicius Monteiro</Link>
+              <Link href="/tcc">Meu TCC</Link>
               <Link href="/curriculo">Currículo</Link>
               <Link href="/servicos">Serviços e orçamento</Link>
               <a href={site.instagram} target="_blank" rel="noopener noreferrer">Fale comigo</a>
