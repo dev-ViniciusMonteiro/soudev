@@ -16,3 +16,17 @@
 .tcc-pilha li { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
 .tcc-aviso { border-left: 4px solid #d98e04; background: rgba(217, 142, 4, .08); padding: 12px 16px; border-radius: 0 10px 10px 0; }
 @media (max-width: 560px) { .tcc-ficha div { grid-template-columns: 1fr; } }
+.tcc-sistema { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 22px 0; padding: 20px; border: 2px solid var(--accent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+.tcc-sistema > div { flex: 1 1 320px; }
+.tcc-sistema h2 { margin: 2px 0 6px; font-size: 1.35rem; }
+.tcc-sistema p { margin: 0; }
+.tcc-sistema-icone { font-size: 2.6rem; }
+.tcc-sistema-rotulo { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 700; }
+.tcc-sumario { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 10px; }
+.tcc-sumario ol { margin: 6px 0 0; padding-left: 20px; line-height: 1.8; }
+.tcc-parte { margin-top: 44px; padding-top: 18px; border-top: 3px solid var(--line-strong); font-size: 1.6rem; scroll-margin-top: 90px; }
+#referencias { scroll-margin-top: 90px; }
+.tcc-tabela { display: grid; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 12px 0; }
+.tcc-tabela > div { display: grid; grid-template-columns: 140px minmax(0, 1fr) 170px; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.tcc-tabela > div.cab { border-top: 0; background: var(--panel-2); font-weight: 600; }
+@media (max-width: 640px) { .tcc-tabela > div { grid-template-columns: 1fr; gap: 2px; } }
