@@ -123,6 +123,7 @@ export default function RootLayout({ children }) {
               <p className="rotulo">Sobre mim</p>
               <Link href="/sobre">Quem é Vinicius Monteiro</Link>
               <Link href="/tcc">Meu TCC</Link>
+              <Link href="/familia">História da família</Link>
               <Link href="/curriculo">Currículo</Link>
               <Link href="/servicos">Serviços e orçamento</Link>
               <a href={site.instagram} target="_blank" rel="noopener noreferrer">Fale comigo</a>
