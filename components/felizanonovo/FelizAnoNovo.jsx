@@ -8,6 +8,7 @@
  */
 
 // Página de Ano Novo: fogos de artifício em canvas, mensagem e galeria de fotos de 2015 com frases aleatórias.
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { avisoDireitos, fotos2015 } from '@/lib/felizanonovo-fotos'
@@ -121,7 +122,7 @@ export default function FelizAnoNovo() {
   const [galeria, setGaleria] = useState(false)
   const disparar = useFogos(canvas, !galeria)
   useEffect(() => { document.documentElement.classList.add('fa-ativo'); return () => document.documentElement.classList.remove('fa-ativo') }, [])
-  const tocar = (e) => { if (e.target.closest('button')) return; disparar.current?.(e.clientX, e.clientY) }
+  const tocar = (e) => { if (e.target.closest('button, a')) return; disparar.current?.(e.clientX, e.clientY) }
   return (
     <div className="fa-tela" onClick={tocar}>
       <canvas ref={canvas} className="fa-fogos" aria-hidden="true" />
@@ -131,10 +132,16 @@ export default function FelizAnoNovo() {
         <h1 className="fa-feliz">Feliz <span>2027</span></h1>
         <p className="fa-dica">Toque na tela para soltar mais fogos ✨</p>
       </div>
-      <button className="fa-botao" onClick={() => setGaleria(true)}>
-        <span className="fa-botao-icone" aria-hidden="true">📸</span>
-        Relembrar momentos de 2015
-      </button>
+      <div className="fa-botoes">
+        <button className="fa-botao" onClick={() => setGaleria(true)}>
+          <span className="fa-botao-icone" aria-hidden="true">📸</span>
+          Relembrar momentos de 2015
+        </button>
+        <Link href="/familia" className="fa-botao">
+          <span className="fa-botao-icone" aria-hidden="true">🌳</span>
+          Árvore genealógica da família
+        </Link>
+      </div>
       {galeria && <Galeria aoFechar={() => setGaleria(false)} />}
     </div>
   )
